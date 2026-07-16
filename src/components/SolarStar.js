@@ -6,15 +6,15 @@ export function createStars() {
 
     const positions = [];
 
-    const count = 10000;
+    const count = 5000;
 
     for(let i = 0; i < count; i++){
 
         positions.push(
 
-            (Math.random()-0.5)*300,
-            (Math.random()-0.5)*300,
-            (Math.random()-0.5)*300
+            (Math.random()-0.5)*200,
+            (Math.random()-0.5)*200,
+            (Math.random()-0.5)*200
 
         );
 
