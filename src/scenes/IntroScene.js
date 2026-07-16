@@ -190,12 +190,16 @@ export class IntroScene {
 
     }
 
+    
+
     dispose() {
 
         this.stop();
 
-        this.renderer.dispose();
+        this.quote.classList.remove("show");
+        this.quote.style.display = "none";
 
+        this.renderer.dispose();
         this.renderer.domElement.remove();
 
     }
