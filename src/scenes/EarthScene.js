@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import "../style.css";
 
-import { loadEarth } from "../loaders/EarthLoader";
+
+import { getEarth } from "../loaders/AssetLoader";
 import { createStars } from "../components/SolarStar";
 
 export class EarthScene {
@@ -24,7 +25,7 @@ export class EarthScene {
             1000
         );
 
-        this.camera.position.set(0, 0, 8);
+        this.camera.position.set(0, 0, 6);
 
         //
         // Renderer
@@ -86,40 +87,19 @@ export class EarthScene {
         //
         // Earth
         //
-        this.earth = null;
+        this.earth = getEarth();
 
-        loadEarth(
-            this.scene,
-            (earth) => {
+            if (this.earth) {
 
-                console.log("Earth Added");
+                this.earth.position.set(0, 0, 0);
 
-                this.earth = earth;
+                this.earth.scale.set(2, 2, 2);
 
-                //
-                // Force position
-                //
-                this.earth.position.set(
-                    0,
-                    0,
-                    0
-                );
-
-                //
-                // Force scale
-                //
-                this.earth.scale.set(
-                    2,
-                    2,
-                    2
-                );
-
-                console.log(
-                    this.earth.position
-                );
+                this.scene.add(this.earth);
 
             }
-        );
+
+        
 
         //
         // Clock
@@ -140,64 +120,28 @@ export class EarthScene {
 
     animate = () => {
 
-        this.animationId =
-            requestAnimationFrame(
-                this.animate
-            );
+        this.animationId = requestAnimationFrame(this.animate);
 
-        const elapsed =
-            this.clock.getElapsedTime();
+        const elapsed = this.clock.getElapsedTime();
 
-        //
-        // Rotate stars
-        //
-        this.stars.rotation.y +=
-            0.0002;
+        this.stars.rotation.y += 0.0002;
 
-        //
-        // Rotate earth
-        //
         if (this.earth) {
 
-            this.earth.rotation.y +=
-                0.003;
+            this.earth.rotation.y += 0.002;
 
         }
 
-        //
-        // Camera movement
-        //
-        this.camera.position.x =
-            Math.sin(elapsed * 0.15) * 0.4;
+        this.camera.position.x = Math.sin(elapsed * 0.15) * 0.4;
+        this.camera.position.y = Math.sin(elapsed * 0.10) * 0.2;
 
-        this.camera.position.y =
-            Math.sin(elapsed * 0.10) * 0.2;
+        this.camera.lookAt(0, 0, 0);
 
-        //
-        // Always look at origin
-        //
-        this.camera.lookAt(
-            0,
-            0,
-            0
-        );
+        this.renderer.render(this.scene, this.camera);
 
-        //
-        // Render
-        //
-        
-        this.renderer.render(
-            this.scene,
-            this.camera
-        );
-
-    }
+    };
 
     start() {
-
-        console.log(
-            "EarthScene Started"
-        );
 
         this.animate();
 
