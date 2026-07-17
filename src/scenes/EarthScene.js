@@ -1,24 +1,17 @@
 import * as THREE from "three";
 import "../style.css";
 import { CSS2DRenderer, CSS2DObject } from "three/examples/jsm/renderers/CSS2DRenderer.js";
-// import {
-//     EffectComposer,
-//     RenderPass,
-//     EffectPass,
-//     BloomEffect
-// } from "postprocessing";
+
 
 import { getEarth } from "../loaders/AssetLoader";
 import { createStars } from "../components/SolarSystemStar";
 
 const LOCATIONS = [
-            { name: "Planet XYZ HQ", lat: 28.6, lon: 77.2 },
-            { name: "Another Spot", lat: -90.8, lon: 151.2 },
-            { name: "Another", lat: 90.8, lon: 188.2 },
-            { name: "Another Spot", lat: 120.8, lon: 271.2 },
-        ];
-
-const EARTH_RADIUS = 1;
+    { name: "Mumbai", lat: 19.0760, lon: 72.8777 },
+    { name: "Dhaka", lat: 23.8103, lon: 90.4125 },
+    { name: "Kabul", lat: 34.5553, lon: 69.2075 },
+    { name: "Moscow", lat: 55.7558, lon: 37.6173 },
+];
 
 export class EarthScene {
 
@@ -79,9 +72,6 @@ export class EarthScene {
         document.body.appendChild(
             this.renderer.domElement
         );
-
-
-         // match your actual Sphere geometry radius
 
         //-------------------------
         // Bloom
@@ -196,9 +186,42 @@ export class EarthScene {
             // Adjust this later if needed.
             this.targetRotation =
                 THREE.MathUtils.degToRad(-200);
-                this.hotspots = [];
-        this.hotspotGroup = new THREE.Group();
-         this.setupHotspots();
+
+            //---------------------------------------------------
+            // Detect the REAL radius from the earth surface
+            // mesh specifically — NOT the whole group, which
+            // also includes clouds/atmo shells and would give
+            // an inflated radius, making markers mis-scaled
+            // and effectively invisible.
+            //---------------------------------------------------
+
+            let earthMesh = null;
+
+            this.earth.traverse((child) => {
+
+                if (child.isMesh && child.material?.name === "earth") {
+
+                    earthMesh = child;
+
+                }
+
+            });
+
+            const targetForBounds = earthMesh || this.earth;
+
+            const box = new THREE.Box3().setFromObject(targetForBounds);
+            const boundingSphere = new THREE.Sphere();
+            box.getBoundingSphere(boundingSphere);
+            this.earthRadius = boundingSphere.radius;
+
+            console.log(
+                "Detected Earth radius (surface only):",
+                this.earthRadius
+            );
+
+            this.hotspots = [];
+            this.hotspotGroup = new THREE.Group();
+            this.setupHotspots();
             this.earth.add(this.hotspotGroup);
 
         }
@@ -215,6 +238,20 @@ export class EarthScene {
         this.clock = new THREE.Clock();
 
         this.animationId = null;
+
+        //-------------------------
+        // Planet caption (typed text + sound)
+        // Shows while the planet comes into view
+        //-------------------------
+
+        this.typeSound = document.getElementById("typeSound");
+
+        this.planetName = "EARTH";
+        this.planetYear = "PRESENT DAY";
+
+        this.captionContainer = null;
+        this.captionStarted = false;
+        this.captionDone = false;
 
         //-------------------------
         // Resize
@@ -238,10 +275,18 @@ export class EarthScene {
             const pos = this.latLonToVector3(
                 loc.lat,
                 loc.lon,
-                EARTH_RADIUS * 1.01
+                this.earthRadius * 1.01
             );
 
-            const markerGeo = new THREE.SphereGeometry(0.015, 16, 16);
+            // marker size scaled relative to the real earth
+            // radius, instead of a fixed value that assumed
+            // radius === 1
+            const markerGeo = new THREE.SphereGeometry(
+                this.earthRadius * 0.02,
+                16,
+                16
+            );
+
             const markerMat = new THREE.MeshBasicMaterial({ color: 0xff3333 });
             const marker = new THREE.Mesh(markerGeo, markerMat);
 
@@ -262,7 +307,7 @@ export class EarthScene {
             const labelPos = this.latLonToVector3(
                 loc.lat,
                 loc.lon,
-                EARTH_RADIUS * 1.05
+                this.earthRadius * 1.05
             );
 
             const labelObj = new CSS2DObject(div);
@@ -296,6 +341,12 @@ export class EarthScene {
 
     onHotspotClick = (event) => {
 
+        if (!this.hotspots || this.hotspots.length === 0) {
+
+            return;
+
+        }
+
         this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
         this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
 
@@ -311,6 +362,97 @@ export class EarthScene {
         }
 
     };
+
+    //---------------------------------------------------
+    // Planet caption: name + year, typed letter-by-letter
+    // with a sound tick per letter (same pattern as the
+    // intro scene caption)
+    //---------------------------------------------------
+
+    showCaption({ onComplete } = {}) {
+
+        if (!this.captionContainer) {
+
+            this.captionContainer = document.createElement("div");
+            this.captionContainer.className = "planet-caption";
+
+            this.nameLine = document.createElement("div");
+            this.nameLine.className = "planet-caption-name";
+
+            this.yearLine = document.createElement("div");
+            this.yearLine.className = "planet-caption-year";
+
+            this.captionContainer.appendChild(this.nameLine);
+            this.captionContainer.appendChild(this.yearLine);
+
+            document.body.appendChild(this.captionContainer);
+
+        }
+
+        this.captionContainer.classList.add("show");
+
+        this.typeLine(this.nameLine, this.planetName, 45, () => {
+
+            this.typeLine(this.yearLine, this.planetYear, 45, () => {
+
+                if (onComplete) {
+
+                    onComplete();
+
+                }
+
+            });
+
+        });
+
+    }
+
+    typeLine(el, text, speed, onDone) {
+
+        el.textContent = "";
+
+        let i = 0;
+
+        const interval = setInterval(() => {
+
+            el.textContent += text[i];
+
+            if (this.typeSound) {
+
+                this.typeSound.currentTime = 0;
+                this.typeSound.play().catch(() => {});
+
+            }
+
+            i++;
+
+            if (i >= text.length) {
+
+                clearInterval(interval);
+
+                if (onDone) {
+
+                    onDone();
+
+                }
+
+            }
+
+        }, speed);
+
+    }
+
+    stopCaption() {
+
+        if (this.captionContainer) {
+
+            this.captionContainer.classList.remove("show");
+            this.captionContainer.remove();
+            this.captionContainer = null;
+
+        }
+
+    }
 
     //---------------------------------------------------
     // Animation
@@ -365,6 +507,26 @@ export class EarthScene {
         this.camera.lookAt(0, 0, 0);
 
         //---------------------------------------------------
+        // Show caption text + sound as the planet comes in
+        //---------------------------------------------------
+
+        if (this.earth && elapsed >= 1 && !this.captionStarted) {
+
+            this.captionStarted = true;
+
+            this.showCaption({
+
+                onComplete: () => {
+
+                    this.captionDone = true;
+
+                }
+
+            });
+
+        }
+
+        //---------------------------------------------------
         // Render
         //---------------------------------------------------
 
@@ -417,6 +579,8 @@ export class EarthScene {
         this.renderer.dispose();
         window.removeEventListener("click", this.onHotspotClick);
         this.labelRenderer.domElement.remove();
+
+        this.stopCaption();
 
         this.renderer.domElement.remove();
 
