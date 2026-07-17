@@ -16,7 +16,6 @@ export function preloadEarth() {
 
                 earthModel = gltf.scene;
 
-                console.log("Earth Preloaded");
 
                 resolve();
 

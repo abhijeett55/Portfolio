@@ -30,66 +30,106 @@ export class IntroScene {
 
         document.body.appendChild(this.renderer.domElement);
 
+        //-------------------------
         // HTML Elements
-        this.quote = document.getElementById("quote");
-        this.quoteText = document.getElementById("quoteText");
+        //-------------------------
+
         this.typeSound = document.getElementById("typeSound");
 
-        this.message = "Start From the Beginning!!";
+        this.planetName = "PLANET XYZ";
+        this.planetYear = "YEAR 2026";
 
+        //-------------------------
         // Stars
+        //-------------------------
+
         this.stars = createStars();
         this.scene.add(this.stars);
 
-        // Overlay Scene
-        this.overlayScene = new THREE.Scene();
+        //-------------------------
+        // Caption state
+        //-------------------------
 
-        this.overlayCamera = new THREE.OrthographicCamera(
-            -1,
-            1,
-            1,
-            -1,
-            0,
-            1
-        );
+        this.captionContainer = null;
+        this.captionStarted = false;
+        this.captionDone = false;
 
-        this.overlayMaterial = new THREE.MeshBasicMaterial({
-            color: 0xffffff,
-            transparent: true,
-            opacity: 0
-        });
-
-        this.overlay = new THREE.Mesh(
-            new THREE.PlaneGeometry(2, 2),
-            this.overlayMaterial
-        );
-
-        this.overlayScene.add(this.overlay);
+        //-------------------------
+        // Clock
+        //-------------------------
 
         this.clock = new THREE.Clock();
-
-        this.startedTyping = false;
 
         this.animationId = null;
 
         // Callback (main.js can assign this)
         this.onFinish = null;
+        this.finished = false;
 
         window.addEventListener("resize", () => this.onResize());
 
     }
 
-    typeWriter(text, speed = 70) {
+    //---------------------------------------------------
+    // Sci-fi style caption: planet name + year,
+    // typed letter-by-letter with a sound tick per letter.
+    // Positioned bottom-left, like a location caption in
+    // a sci-fi film (Star Trek / Interstellar style).
+    //---------------------------------------------------
 
-        this.quote.classList.add("show");
+    showCaption({ onComplete } = {}) {
 
-        this.quoteText.textContent = "";
+        if (!this.captionContainer) {
+
+            this.captionContainer = document.createElement("div");
+            this.captionContainer.className = "planet-caption";
+
+            this.nameLine = document.createElement("div");
+            this.nameLine.className = "planet-caption-name";
+
+            this.yearLine = document.createElement("div");
+            this.yearLine.className = "planet-caption-year";
+
+            this.captionContainer.appendChild(this.nameLine);
+            this.captionContainer.appendChild(this.yearLine);
+
+            document.body.appendChild(this.captionContainer);
+
+        }
+
+        this.captionContainer.classList.add("show");
+
+        // Type the name, then the year, each letter-by-letter
+        this.typeLine(this.nameLine, this.planetName, 45, () => {
+
+            this.typeLine(this.yearLine, this.planetYear, 45, () => {
+
+                if (onComplete) {
+
+                    onComplete();
+
+                }
+
+            });
+
+        });
+
+    }
+
+    //---------------------------------------------------
+    // Type a single line into a target element,
+    // playing the tick sound per character
+    //---------------------------------------------------
+
+    typeLine(el, text, speed, onDone) {
+
+        el.textContent = "";
 
         let i = 0;
 
         const interval = setInterval(() => {
 
-            this.quoteText.textContent += text[i];
+            el.textContent += text[i];
 
             if (this.typeSound) {
 
@@ -104,22 +144,37 @@ export class IntroScene {
 
                 clearInterval(interval);
 
-                // Wait 2 seconds then notify main.js
-                setTimeout(() => {
+                if (onDone) {
 
-                    if (this.onFinish) {
+                    onDone();
 
-                        this.onFinish();
-
-                    }
-
-                }, 2000);
+                }
 
             }
 
         }, speed);
 
     }
+
+    //---------------------------------------------------
+    // Cleanup
+    //---------------------------------------------------
+
+    stopCaption() {
+
+        if (this.captionContainer) {
+
+            this.captionContainer.classList.remove("show");
+            this.captionContainer.remove();
+            this.captionContainer = null;
+
+        }
+
+    }
+
+    //---------------------------------------------------
+    // Animation
+    //---------------------------------------------------
 
     animate = () => {
 
@@ -129,7 +184,7 @@ export class IntroScene {
 
         this.stars.material.uniforms.uTime.value = t;
 
-        if (t < 7) {
+        if (t < 3) {
 
             this.stars.material.uniforms.uSpeed.value = 1;
 
@@ -138,45 +193,56 @@ export class IntroScene {
             this.stars.material.uniforms.uSpeed.value =
                 THREE.MathUtils.lerp(
                     this.stars.material.uniforms.uSpeed.value,
-                    80,
+                    40,
                     0.05
                 );
 
         }
 
-        if (t >= 10) {
+        //---------------------------------------------------
+        // Show caption early so the whole intro
+        // finishes comfortably under 8s
+        //---------------------------------------------------
 
-            const progress = THREE.MathUtils.clamp(
-                (t - 10) / 5,
-                0,
-                1
-            );
+        if (t >= 2.5 && !this.captionStarted) {
 
-            this.stars.material.uniforms.uAlpha.value =
-                1.0 - progress;
+            this.captionStarted = true;
 
-            this.overlayMaterial.opacity = progress;
+            this.showCaption({
 
-        }
+                onComplete: () => {
 
-        if (t >= 15 && !this.startedTyping) {
+                    this.captionDone = true;
 
-            this.startedTyping = true;
+                }
 
-            this.typeWriter(this.message);
+            });
 
         }
 
-        this.renderer.autoClear = true;
+        //---------------------------------------------------
+        // Hard cap: finish at 15s no matter what
+        //---------------------------------------------------
+
+        if (t >= 5 && !this.finished) {
+
+            this.finished = true;
+
+            if (this.onFinish) {
+
+                this.onFinish();
+
+            }
+
+        }
+
         this.renderer.render(this.scene, this.camera);
 
-        this.renderer.autoClear = false;
-        this.renderer.render(
-            this.overlayScene,
-            this.overlayCamera
-        );
-
     }
+
+    //---------------------------------------------------
+    // Start
+    //---------------------------------------------------
 
     start() {
 
@@ -184,25 +250,34 @@ export class IntroScene {
 
     }
 
+    //---------------------------------------------------
+    // Stop
+    //---------------------------------------------------
+
     stop() {
 
         cancelAnimationFrame(this.animationId);
 
     }
 
-    
+    //---------------------------------------------------
+    // Dispose
+    //---------------------------------------------------
 
     dispose() {
 
         this.stop();
 
-        this.quote.classList.remove("show");
-        this.quote.style.display = "none";
+        this.stopCaption();
 
         this.renderer.dispose();
         this.renderer.domElement.remove();
 
     }
+
+    //---------------------------------------------------
+    // Resize
+    //---------------------------------------------------
 
     onResize() {
 
