@@ -5,18 +5,14 @@ import { createStars } from "../components/Star";
 export class IntroScene {
 
     constructor() {
-
         this.scene = new THREE.Scene();
-
         this.camera = new THREE.PerspectiveCamera(
             75,
             window.innerWidth / window.innerHeight,
             0.1,
             1000
         );
-
         this.camera.position.z = 5;
-
         this.renderer = new THREE.WebGLRenderer({
             antialias: true
         });
@@ -25,130 +21,128 @@ export class IntroScene {
             window.innerWidth,
             window.innerHeight
         );
-
         this.renderer.setClearColor(0x000000);
-
         document.body.appendChild(this.renderer.domElement);
-
-        //-------------------------
-        // Stars
-        //-------------------------
-
         this.stars = createStars();
         this.scene.add(this.stars);
-
-        //-------------------------
-        // Clock
-        //-------------------------
-
         this.clock = new THREE.Clock();
-
         this.animationId = null;
 
-        // Callback (main.js can assign this)
+        this.cruiseTime = 8;
+        this.warpTime = 4;
+        this.maxTime = 15;
+        this.flashing = false;
+        this.whiteStart = null;
+        this.flashHold = 0.5;
+        this.flashSoundStart = 0;
+
+        this.flashSound = new Audio("/sounds/flashnew.mp3");
+        this.flashSound.preload = "auto";
+        this.flashSound.volume = 0.8;
+        this.flashSound.load();
+        this.flashEl = document.createElement("div");
+
+        Object.assign(this.flashEl.style, {
+            position: "fixed",
+            inset: "0",
+            background: "#fff",
+            opacity: "0",
+            pointerEvents: "none",
+            zIndex: "9999"
+        });
+
+        document.body.appendChild(this.flashEl);
         this.onFinish = null;
+        this.canFinish = null;
         this.finished = false;
-
-        window.addEventListener("resize", () => this.onResize());
-
+        this.handleResize = () => this.onResize();
+        window.addEventListener("resize", this.handleResize);
     }
-
-    //---------------------------------------------------
-    // Animation
-    //---------------------------------------------------
 
     animate = () => {
-
         this.animationId = requestAnimationFrame(this.animate);
-
         const t = this.clock.getElapsedTime();
+        const uniforms = this.stars.material.uniforms;
+        uniforms.uTime.value = t;
+        const k = THREE.MathUtils.clamp(
+            (t - this.cruiseTime) / this.warpTime,
+            0,
+            1
+        );
 
-        this.stars.material.uniforms.uTime.value = t;
+        const ease = k * k * (3 - 2 * k);
 
-        if (t < 3) {
+        uniforms.uSpeed.value = THREE.MathUtils.lerp(1, 40, ease);
+        const timeDone = t >= this.cruiseTime + this.warpTime;
+        const nextReady = this.canFinish ? this.canFinish() : true;
+        const timedOut = t >= this.maxTime;
 
-            this.stars.material.uniforms.uSpeed.value = 1;
-
-        } else {
-
-            this.stars.material.uniforms.uSpeed.value =
-                THREE.MathUtils.lerp(
-                    this.stars.material.uniforms.uSpeed.value,
-                    40,
-                    0.05
-                );
-
+        if (((timeDone && nextReady) || timedOut) && !this.flashing) {
+            this.flashing = true;
+            this.playFlashbang();
         }
 
-        //---------------------------------------------------
-        // Hard cap: finish at 5s no matter what
-        //---------------------------------------------------
-
-        if (t >= 6 && !this.finished) {
-
+        if (this.whiteStart !== null && !this.finished && t - this.whiteStart >= this.flashHold) {
             this.finished = true;
-
             if (this.onFinish) {
-
                 this.onFinish();
-
             }
-
+            this.fadeOutFlash();
+            return;
         }
-
         this.renderer.render(this.scene, this.camera);
+    };
 
+    playFlashbang() {
+        const sound = this.flashSound;
+        let fired = false;
+        const showWhite = () => {
+            if (fired) return;
+            fired = true;
+            this.whiteStart = this.clock.getElapsedTime();
+            this.flashEl.style.transition = "opacity 0.05s linear";
+            this.flashEl.style.opacity = "1";
+        };
+        sound.addEventListener("playing", showWhite, { once: true });
+        sound.currentTime = this.flashSoundStart;
+        sound.play().catch(showWhite);
+        setTimeout(showWhite, 600);
     }
 
-    //---------------------------------------------------
-    // Start
-    //---------------------------------------------------
+    fadeOutFlash() {
+        this.flashEl.style.transition = "opacity 3s ease-out";
+        this.flashEl.style.opacity = "0";
+        setTimeout(() => this.flashEl.remove(), 2200); //3200
+    }
+
 
     start() {
-
         this.animate();
-
     }
-
-    //---------------------------------------------------
-    // Stop
-    //---------------------------------------------------
 
     stop() {
-
         cancelAnimationFrame(this.animationId);
-
     }
-
-    //---------------------------------------------------
-    // Dispose
-    //---------------------------------------------------
 
     dispose() {
-
         this.stop();
-
+        window.removeEventListener("resize", this.handleResize);
+        if (!this.flashing) {
+            this.flashEl.remove();
+        }
         this.renderer.dispose();
         this.renderer.domElement.remove();
-
     }
 
-    //---------------------------------------------------
-    // Resize
-    //---------------------------------------------------
 
     onResize() {
-
         this.camera.aspect =
             window.innerWidth / window.innerHeight;
-
         this.camera.updateProjectionMatrix();
-
         this.renderer.setSize(
             window.innerWidth,
             window.innerHeight
         );
-
     }
 
 }

@@ -1,302 +1,277 @@
 import * as THREE from "three";
 import "../style.css";
 import { CSS2DRenderer, CSS2DObject } from "three/examples/jsm/renderers/CSS2DRenderer.js";
-
-
-import { getEarth } from "../loaders/AssetLoader";
+import { TIFFLoader } from "three/addons/loaders/TIFFLoader.js";
 import { createStars } from "../components/SolarSystemStar";
+import earthVertexShader from "../shaders/earth/earth.vert.glsl?raw";
+import earthFragmentShader from "../shaders/earth/earth.frag.glsl?raw";
+import cloudsVertexShader from "../shaders/earth/clouds.vert.glsl?raw";
+import cloudsFragmentShader from "../shaders/earth/clouds.frag.glsl?raw";
+import atmosphereVertexShader from "../shaders/earth/atmosphere.vert.glsl?raw";
+import atmosphereFragmentShader from "../shaders/earth/atmosphere.frag.glsl?raw";
 
 const LOCATIONS = [
-    { name: "Mumbai", lat: 19.0760, lon: 72.8777 },
-    { name: "Dhaka", lat: 23.8103, lon: 90.4125 },
-    { name: "Kabul", lat: 34.5553, lon: 69.2075 },
-    { name: "Moscow", lat: 55.7558, lon: 37.6173 },
+    { name: "Mumbai",  lat: 19.08, lon: 72.88 },
+    { name: "Kolkata", lat: 22.57, lon: 88.36 },
+    { name: "Bhopal",  lat: 23.26, lon: 77.41 },
 ];
+
+const EARTH_RADIUS = 1;
+const TEXTURE_PATH = "/texture/";
+const FOCUS_LON = 80;
 
 export class EarthScene {
 
     constructor() {
-
         this.labelRenderer = new CSS2DRenderer();
         this.labelRenderer.setSize(window.innerWidth, window.innerHeight);
         this.labelRenderer.domElement.style.position = "absolute";
         this.labelRenderer.domElement.style.top = "0px";
         this.labelRenderer.domElement.style.pointerEvents = "none";
         document.body.appendChild(this.labelRenderer.domElement);
-
-
-        //-------------------------
-        // Raycasting for clicks
-        //-------------------------
-
         this.raycaster = new THREE.Raycaster();
         this.mouse = new THREE.Vector2();
-
         window.addEventListener("click", this.onHotspotClick);
-        //-------------------------
-        // Scene
-        //-------------------------
-
+        this.setupCaption();
+        // this.showCaption("DISTANT GALAXY");
         this.scene = new THREE.Scene();
         this.scene.background = new THREE.Color(0x000000);
-
-        //-------------------------
-        // Camera
-        //-------------------------
-
         this.camera = new THREE.PerspectiveCamera(
-            60,
+            35,
             window.innerWidth / window.innerHeight,
-            0.1,
+            0.01,
             1000
         );
-
-        // Start far away
-        // this.camera.position.set(0, 0, 10);
-        this.camera.position.set(0, 0, 30);
-        
-        //-------------------------
-        // Renderer
-        //-------------------------
-
+        this.camera.position.set(0, 0, 9);
+        this.targetCameraZ = 3.2;
         this.renderer = new THREE.WebGLRenderer({
-            antialias: true
+            antialias: true,
+            powerPreference: "high-performance"
         });
-
-        this.renderer.setPixelRatio(window.devicePixelRatio);
-        this.renderer.setSize(
-            window.innerWidth,
-            window.innerHeight
-        );
-
-        document.body.appendChild(
-            this.renderer.domElement
-        );
-
-        //-------------------------
-        // Bloom
-        //-------------------------
-
-        // this.composer = new EffectComposer(this.renderer);
-
-        // this.composer.addPass(
-        //     new RenderPass(
-        //         this.scene,
-        //         this.camera
-        //     )
-        // );
-
-        // this.composer.addPass(
-        //     new EffectPass(
-        //         this.camera,
-
-        //         new BloomEffect({
-
-        //             intensity: 2.5,
-
-        //             luminanceThreshold: 0.05,
-
-        //             mipmapBlur: true
-
-        //         })
-
-        //     )
-        // );
-
-        //-------------------------
-        // Lights
-        //-------------------------
-
-        const ambient = new THREE.AmbientLight(
-            0xffffff,
-            2
-        );
-
-        this.scene.add(ambient);
-
-        const sun = new THREE.DirectionalLight(
-            0xffffff,
-            6
-        );
-
-        sun.position.set(
-            15,
-            10,
-            10
-        );
-
-        this.scene.add(sun);
-
-        // Rim light
-
-        const rim = new THREE.DirectionalLight(
-            0x88bbff,
-            2
-        );
-
-        rim.position.set(
-            -10,
-            5,
-            -10
-        );
-
-        this.scene.add(rim);
-
-        //-------------------------
-        // Stars
-        //-------------------------
-
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 1.15;
+        document.body.appendChild(this.renderer.domElement);
+        this.setupLoading();
         this.stars = createStars();
-
         this.scene.add(this.stars);
-
-        //-------------------------
-        // Earth
-        //-------------------------
-
-        this.earth = getEarth();
-        console.log(this.earth);
-        if (this.earth) {
-
-            this.earth.traverse((child) => {
-
-                if (child.isMesh) {
-
-                    console.log("Mesh:", child.name);
-                    console.log("Material:", child.material);
-                    console.log("Texture:", child.material.map);
-
-                }
-
-            });
-
-            this.earth.position.set(
-                0,
-                0,
-                0
-            );
-
-            this.scene.add(this.earth);
-
-            // Start from another side of Earth
-            this.earth.rotation.y =
-                THREE.MathUtils.degToRad(-20);
-
-            // Final rotation where India is visible.
-            // Adjust this later if needed.
-            this.targetRotation =
-                THREE.MathUtils.degToRad(-200);
-
-            //---------------------------------------------------
-            // Detect the REAL radius from the earth surface
-            // mesh specifically — NOT the whole group, which
-            // also includes clouds/atmo shells and would give
-            // an inflated radius, making markers mis-scaled
-            // and effectively invisible.
-            //---------------------------------------------------
-
-            let earthMesh = null;
-
-            this.earth.traverse((child) => {
-
-                if (child.isMesh && child.material?.name === "earth") {
-
-                    earthMesh = child;
-
-                }
-
-            });
-
-            const targetForBounds = earthMesh || this.earth;
-
-            const box = new THREE.Box3().setFromObject(targetForBounds);
-            const boundingSphere = new THREE.Sphere();
-            box.getBoundingSphere(boundingSphere);
-            this.earthRadius = boundingSphere.radius;
-
-            console.log(
-                "Detected Earth radius (surface only):",
-                this.earthRadius
-            );
-
-            this.hotspots = [];
-            this.hotspotGroup = new THREE.Group();
-            this.setupHotspots();
-            this.earth.add(this.hotspotGroup);
-
-        }
-
-        //-------------------------
-        // Camera zoom
-        //-------------------------
-
-        this.targetCameraZ = 22;
-        //-------------------------
-        // Clock
-        //-------------------------
-
+        this.sunDirection = new THREE.Vector3(4.0, 1.5, 4.0).normalize();
+        this.loadTextures();
+        this.createEarth();
+        this.earthGroup.rotation.y = THREE.MathUtils.degToRad(-20);
+        this.targetRotation = THREE.MathUtils.degToRad(-90 - FOCUS_LON);
+        this.hotspots = [];
+        this.hotspotGroup = new THREE.Group();
+        this.setupHotspots();
+        this.earthGroup.add(this.hotspotGroup);
         this.clock = new THREE.Clock();
-
         this.animationId = null;
-
-        //-------------------------
-        // Planet caption (typed text + sound)
-        // Shows while the planet comes into view
-        //-------------------------
-
-        this.typeSound = document.getElementById("typeSound");
-
-        this.planetName = "EARTH";
-        this.planetYear = "PRESENT DAY";
-
-        this.captionContainer = null;
-        this.captionStarted = false;
-        this.captionDone = false;
-
-        //-------------------------
-        // Resize
-        //-------------------------
-
-        window.addEventListener(
-            "resize",
-            this.onResize
-        );
-
+        window.addEventListener("resize", this.onResize);
     }
 
-    //---------------------------------------------------
-    // Setup hotspot markers + labels
-    //---------------------------------------------------
+    setupCaption() {
+        this.caption = document.createElement("div");
+        this.caption.className = "planet-caption";
 
+        this.caption.innerHTML = `
+            <div class="planet-caption-name"></div>
+            <div class="planet-caption-year"></div>
+        `;
+        document.body.appendChild(this.caption);
+        this.captionName =
+            this.caption.querySelector(".planet-caption-name");
+        this.captionYear =
+            this.caption.querySelector(".planet-caption-year");
+        this.typeSound = new Audio("/sounds/type.mp3");
+        this.typeSound.volume = 0.3;
+        this.typingTimer = null;
+    }
+
+    showCaption(name, year = "") {
+        clearInterval(this.typingTimer);
+        const nameText = String(name);
+        const yearText = String(year);
+        this.captionName.textContent = "";
+        this.captionYear.textContent = "";
+        this.caption.classList.add("show");
+        let n = 0;
+        let y = 0;
+        this.typingTimer = setInterval(() => {
+            if (n < nameText.length) {
+                n++;
+                this.captionName.textContent =
+                    nameText.slice(0, n);
+            } else if (y < yearText.length) {
+                y++;
+                this.captionYear.textContent =
+                    yearText.slice(0, y);
+            } else {
+                clearInterval(this.typingTimer);
+                this.typingTimer = null;
+                return;
+            }
+            this.typeSound.currentTime = 0;
+            this.typeSound.play().catch(() => {});
+        }, 60);
+    }
+
+    hideCaption() {
+        clearInterval(this.typingTimer);
+        this.caption.classList.remove("show");
+    }
+
+    setupLoading() {
+        this.loadingManager = new THREE.LoadingManager();
+        this.tiffLoader = new TIFFLoader(this.loadingManager);
+        this.textureLoader = new THREE.TextureLoader(this.loadingManager);
+        this.loadingEl = document.createElement("div");
+        this.loadingEl.id = "loading";
+        this.loadingEl.innerHTML = `
+            <div class="loading-title">EARTH</div>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+            <div class="loading-text">Loading satellite data...</div>
+        `;
+        document.body.appendChild(this.loadingEl);
+        const progress = this.loadingEl.querySelector(".loading-progress");
+        const loadingText = this.loadingEl.querySelector(".loading-text");
+
+        this.loadingManager.onProgress = (url, loaded, total) => {
+            progress.style.width = `${(loaded / total) * 100}%`;
+            loadingText.textContent = `Loading ${loaded} / ${total}`;
+        };
+        this.loadingManager.onLoad = () => {
+            setTimeout(() => this.loadingEl.classList.add("hidden"), 500);
+        };
+        this.loadingManager.onError = (url) => {
+            console.error("Failed to load:", url);
+        };
+    }
+
+    prepareTexture(texture, colorSpace) {
+        texture.colorSpace = colorSpace;
+        texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.ClampToEdgeWrapping;
+        return texture;
+    }
+
+    loadTextures() {
+        const srgb = THREE.SRGBColorSpace;
+        const linear = THREE.NoColorSpace;
+        this.textures = {
+            earthColor: this.prepareTexture(
+                this.tiffLoader.load(TEXTURE_PATH + "earth_color_10K.tif"),
+                srgb
+            ),
+            clouds: this.prepareTexture(
+                this.tiffLoader.load(TEXTURE_PATH + "earth_clouds_8K.tif"),
+                linear
+            ),
+            night: this.prepareTexture(
+                this.tiffLoader.load(TEXTURE_PATH + "earth_nightlights_10K.tif"),
+                srgb
+            ),
+            specular: this.prepareTexture(
+                this.tiffLoader.load(TEXTURE_PATH + "specular_map_8k.tif"),
+                linear
+            ),
+            landOcean: this.prepareTexture(
+                this.textureLoader.load(TEXTURE_PATH + "earth_landocean_8K.png"),
+                linear
+            ),
+            topography: this.prepareTexture(
+                this.textureLoader.load(TEXTURE_PATH + "topography_10k.png"),
+                linear
+            )
+        };
+    }
+
+    
+    createEarth() {
+        const t = this.textures;
+        this.earthGroup = new THREE.Group();
+        this.earthGroup.position.set(0, 0, 0);
+        this.earth = this.earthGroup;
+        this.earthMaterial = new THREE.ShaderMaterial({
+            vertexShader: earthVertexShader,
+            fragmentShader: earthFragmentShader,
+            uniforms: {
+                uDayMap: { value: t.earthColor },
+                uNightMap: { value: t.night },
+                uSpecularMap: { value: t.specular },
+                uLandOceanMap: { value: t.landOcean },
+                uTopographyMap: { value: t.topography },
+                uCloudMap: { value: t.clouds },
+                uSunDirection: { value: this.sunDirection },
+                uCameraPosition: { value: this.camera.position },
+                uTime: { value: 0 },
+                uTopographyStrength: { value: 0.003 },
+                uOceanSpecularStrength: { value: 1.2 },
+                uNightLightStrength: { value: 2.2 },
+                uCloudShadowStrength: { value: 0.55 }
+            },
+            side: THREE.FrontSide
+        });
+        this.earthMesh = new THREE.Mesh(
+            new THREE.SphereGeometry(EARTH_RADIUS, 384, 384),
+            this.earthMaterial
+        );
+        this.earthGroup.add(this.earthMesh);
+        this.cloudMaterial = new THREE.ShaderMaterial({
+            vertexShader: cloudsVertexShader,
+            fragmentShader: cloudsFragmentShader,
+            uniforms: {
+                uCloudMap: { value: t.clouds },
+                uSunDirection: { value: this.sunDirection },
+                uCameraPosition: { value: this.camera.position },
+                uTime: { value: 0 }
+            },
+            transparent: true,
+            depthWrite: false,
+            side: THREE.FrontSide
+        });
+        this.clouds = new THREE.Mesh(
+            new THREE.SphereGeometry(EARTH_RADIUS * 1.012, 256, 256),
+            this.cloudMaterial
+        );
+        this.earthGroup.add(this.clouds);
+        this.atmosphereMaterial = new THREE.ShaderMaterial({
+            vertexShader: atmosphereVertexShader,
+            fragmentShader: atmosphereFragmentShader,
+            uniforms: {
+                uSunDirection: { value: this.sunDirection },
+                uCameraPosition: { value: this.camera.position }
+            },
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            side: THREE.BackSide
+        });
+        this.atmosphere = new THREE.Mesh(
+            new THREE.SphereGeometry(EARTH_RADIUS * 1.035, 256, 256),
+            this.atmosphereMaterial
+        );
+        this.earthGroup.add(this.atmosphere);
+        this.scene.add(this.earthGroup);
+    }
     setupHotspots() {
-
         LOCATIONS.forEach((loc) => {
-
             const pos = this.latLonToVector3(
                 loc.lat,
                 loc.lon,
-                this.earthRadius * 1.01
+                EARTH_RADIUS * 1.01
             );
-
-            // marker size scaled relative to the real earth
-            // radius, instead of a fixed value that assumed
-            // radius === 1
-            const markerGeo = new THREE.SphereGeometry(
-                this.earthRadius * 0.02,
-                16,
-                16
-            );
-
+            const markerGeo = new THREE.SphereGeometry(0.015, 16, 16);
             const markerMat = new THREE.MeshBasicMaterial({ color: 0xff3333 });
             const marker = new THREE.Mesh(markerGeo, markerMat);
-
             marker.position.copy(pos);
             marker.userData = { name: loc.name };
-
             this.hotspots.push(marker);
             this.hotspotGroup.add(marker);
-
-            // Label
             const div = document.createElement("div");
             div.className = "planet-label";
             div.textContent = loc.name;
@@ -307,308 +282,115 @@ export class EarthScene {
             const labelPos = this.latLonToVector3(
                 loc.lat,
                 loc.lon,
-                this.earthRadius * 1.05
+                EARTH_RADIUS * 1.05
             );
-
             const labelObj = new CSS2DObject(div);
             labelObj.position.copy(labelPos);
             this.hotspotGroup.add(labelObj);
-
         });
-
     }
 
-    //---------------------------------------------------
-    // Lat/Lon to Vector3
-    //---------------------------------------------------
+    onHotspotClick = (event) => {
+        this.mouse.x =
+            (event.clientX / window.innerWidth) * 2 - 1;
+        this.mouse.y =
+            -(event.clientY / window.innerHeight) * 2 + 1;
+        this.raycaster.setFromCamera(
+            this.mouse,
+            this.camera
+        );
+        const intersects = this.raycaster.intersectObjects(
+            this.hotspots,
+            false
+        );
+        if (intersects.length === 0) {
+            return;
+        }
+        const clicked = intersects[0].object;
+        const cityName = clicked.userData.name;
+        console.log("Clicked hotspot:", cityName);
+        this.showCaption(cityName);
+    };
 
     latLonToVector3(lat, lon, radius) {
-
         const phi = (90 - lat) * (Math.PI / 180);
         const theta = (lon + 180) * (Math.PI / 180);
-
         const x = -radius * Math.sin(phi) * Math.cos(theta);
         const y = radius * Math.cos(phi);
         const z = radius * Math.sin(phi) * Math.sin(theta);
-
         return new THREE.Vector3(x, y, z);
-
     }
-
-    //---------------------------------------------------
-    // Handle hotspot clicks
-    //---------------------------------------------------
-
-    onHotspotClick = (event) => {
-
-        if (!this.hotspots || this.hotspots.length === 0) {
-
-            return;
-
-        }
-
-        this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-        this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-
-        this.raycaster.setFromCamera(this.mouse, this.camera);
-        const intersects = this.raycaster.intersectObjects(this.hotspots);
-
-        if (intersects.length > 0) {
-
-            const clicked = intersects[0].object;
-            console.log("Clicked hotspot:", clicked.userData.name);
-            // TODO: open popup / navigate / trigger camera zoom-in etc.
-
-        }
-
-    };
-
-    //---------------------------------------------------
-    // Planet caption: name + year, typed letter-by-letter
-    // with a sound tick per letter (same pattern as the
-    // intro scene caption)
-    //---------------------------------------------------
-
-    showCaption({ onComplete } = {}) {
-
-        if (!this.captionContainer) {
-
-            this.captionContainer = document.createElement("div");
-            this.captionContainer.className = "planet-caption";
-
-            this.nameLine = document.createElement("div");
-            this.nameLine.className = "planet-caption-name";
-
-            this.yearLine = document.createElement("div");
-            this.yearLine.className = "planet-caption-year";
-
-            this.captionContainer.appendChild(this.nameLine);
-            this.captionContainer.appendChild(this.yearLine);
-
-            document.body.appendChild(this.captionContainer);
-
-        }
-
-        this.captionContainer.classList.add("show");
-
-        this.typeLine(this.nameLine, this.planetName, 45, () => {
-
-            this.typeLine(this.yearLine, this.planetYear, 45, () => {
-
-                if (onComplete) {
-
-                    onComplete();
-
-                }
-
-            });
-
-        });
-
-    }
-
-    typeLine(el, text, speed, onDone) {
-
-        el.textContent = "";
-
-        let i = 0;
-
-        const interval = setInterval(() => {
-
-            el.textContent += text[i];
-
-            if (this.typeSound) {
-
-                this.typeSound.currentTime = 0;
-                this.typeSound.play().catch(() => {});
-
-            }
-
-            i++;
-
-            if (i >= text.length) {
-
-                clearInterval(interval);
-
-                if (onDone) {
-
-                    onDone();
-
-                }
-
-            }
-
-        }, speed);
-
-    }
-
-    stopCaption() {
-
-        if (this.captionContainer) {
-
-            this.captionContainer.classList.remove("show");
-            this.captionContainer.remove();
-            this.captionContainer = null;
-
-        }
-
-    }
-
-    //---------------------------------------------------
-    // Animation
-    //---------------------------------------------------
+    // onHotspotClick = (event) => {
+    //     this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+    //     this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    //     this.raycaster.setFromCamera(this.mouse, this.camera);
+    //     const intersects = this.raycaster.intersectObjects([
+    //         this.earthMesh,
+    //         ...this.hotspots
+    //     ]);
+    //     if (intersects.length > 0 && this.hotspots.includes(intersects[0].object)) {
+    //         const clicked = intersects[0].object;
+    //         console.log("Clicked hotspot:", clicked.userData.name);
+    //     }
+    // };
 
     animate = () => {
-
         this.animationId = requestAnimationFrame(this.animate);
-
         const elapsed = this.clock.getElapsedTime();
-
-        //---------------------------------------------------
-        // Rotate stars slowly
-        //---------------------------------------------------
-
         this.stars.rotation.y += 0.00015;
-
-        //---------------------------------------------------
-        // Rotate Earth towards India
-        //---------------------------------------------------
-
-        if (this.earth) {
-
-            this.earth.rotation.y = THREE.MathUtils.lerp(
-                this.earth.rotation.y,
-                this.targetRotation,
-                0.02
-            );
-
-        }
-
-        //---------------------------------------------------
-        // Zoom camera
-        //---------------------------------------------------
-
+        this.earthGroup.rotation.y = THREE.MathUtils.lerp(
+            this.earthGroup.rotation.y,
+            this.targetRotation,
+            0.02
+        );
+        this.clouds.rotation.y = elapsed * 0.003;
         this.camera.position.z = THREE.MathUtils.lerp(
             this.camera.position.z,
             this.targetCameraZ,
             0.02
         );
-
-        //---------------------------------------------------
-        // Small cinematic floating movement
-        //---------------------------------------------------
-
-        this.camera.position.x =
-            Math.sin(elapsed * 0.3) * 0.15;
-
-        this.camera.position.y =
-            Math.sin(elapsed * 0.25) * 0.08;
-
+        this.camera.position.x = Math.sin(elapsed * 0.3) * 0.05;
+        this.camera.position.y = 0.25 + Math.sin(elapsed * 0.25) * 0.03;
         this.camera.lookAt(0, 0, 0);
-
-        //---------------------------------------------------
-        // Show caption text + sound as the planet comes in
-        //---------------------------------------------------
-
-        if (this.earth && elapsed >= 1 && !this.captionStarted) {
-
-            this.captionStarted = true;
-
-            this.showCaption({
-
-                onComplete: () => {
-
-                    this.captionDone = true;
-
-                }
-
-            });
-
-        }
-
-        //---------------------------------------------------
-        // Render
-        //---------------------------------------------------
-
-        // this.composer.render();
-        this.renderer.render(
-            this.scene,
-            this.camera
-        );
-
-        this.labelRenderer.render(
-            this.scene,
-            this.camera
-        );
-
+        this.earthMaterial.uniforms.uTime.value = elapsed;
+        this.cloudMaterial.uniforms.uTime.value = elapsed;
+        this.renderer.render(this.scene, this.camera);
+        this.labelRenderer.render(this.scene, this.camera);
     };
-
-    //---------------------------------------------------
-    // Start
-    //---------------------------------------------------
 
     start() {
-
+        this.showCaption(
+            "PRESENT DAY",
+            "PLANET EARTH"
+        );
         this.animate();
-
     }
-
-    //---------------------------------------------------
-    // Stop
-    //---------------------------------------------------
 
     stop() {
-
         cancelAnimationFrame(this.animationId);
-
     }
-
-    //---------------------------------------------------
-    // Dispose
-    //---------------------------------------------------
 
     dispose() {
-
         this.stop();
-
-        window.removeEventListener(
-            "resize",
-            this.onResize
-        );
-
-        this.renderer.dispose();
+        window.removeEventListener("resize", this.onResize);
         window.removeEventListener("click", this.onHotspotClick);
+        [this.earthMesh, this.clouds, this.atmosphere].forEach((mesh) => {
+            mesh.geometry.dispose();
+            mesh.material.dispose();
+        });
+        Object.values(this.textures).forEach((tex) => tex.dispose());
+        this.renderer.dispose();
+        clearInterval(this.typingTimer);
+        this.caption.remove();
+        this.loadingEl.remove();
         this.labelRenderer.domElement.remove();
-
-        this.stopCaption();
-
         this.renderer.domElement.remove();
-
     }
-
-    //---------------------------------------------------
-    // Resize
-    //---------------------------------------------------
-
     onResize = () => {
-
-        this.camera.aspect =
-            window.innerWidth /
-            window.innerHeight;
-
+        this.camera.aspect = window.innerWidth / window.innerHeight;
         this.camera.updateProjectionMatrix();
         this.labelRenderer.setSize(window.innerWidth, window.innerHeight);
-
-        this.renderer.setSize(
-            window.innerWidth,
-            window.innerHeight
-        );
-
-        // this.composer.setSize(
-        //     window.innerWidth,
-        //     window.innerHeight
-        // );
-
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     };
-
 }

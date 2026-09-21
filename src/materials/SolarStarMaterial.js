@@ -3,7 +3,6 @@ import vertexShader from "../shaders/stars/solarvertex.glsl";
 import fragmentShader from "../shaders/stars/solarfragment.glsl";
 
 export function createSolarStarMaterial() {
-
     return new THREE.ShaderMaterial({
         uniforms: {
             uTime: { value: 0 }
