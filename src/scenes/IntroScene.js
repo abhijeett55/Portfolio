@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import "../style.css";
 import { createStars } from "../components/Star";
+import { sounds } from "../utils/SoundManager";
 
 export class IntroScene {
 
@@ -34,12 +35,12 @@ export class IntroScene {
         this.flashing = false;
         this.whiteStart = null;
         this.flashHold = 0.5;
-        this.flashSoundStart = 0;
+        // this.flashSoundStart = 0;
 
-        this.flashSound = new Audio("/sounds/flashnew.mp3");
-        this.flashSound.preload = "auto";
-        this.flashSound.volume = 0.8;
-        this.flashSound.load();
+        // this.flashSound = new Audio("/sounds/flashnew.mp3");
+        // this.flashSound.preload = "auto";
+        // this.flashSound.volume = 0.8;
+        // this.flashSound.load();
         this.flashEl = document.createElement("div");
 
         Object.assign(this.flashEl.style, {
@@ -93,20 +94,26 @@ export class IntroScene {
         this.renderer.render(this.scene, this.camera);
     };
 
+    // playFlashbang() {
+    //     const sound = this.flashSound;
+    //     let fired = false;
+    //     const showWhite = () => {
+    //         if (fired) return;
+    //         fired = true;
+    //         this.whiteStart = this.clock.getElapsedTime();
+    //         this.flashEl.style.transition = "opacity 0.05s linear";
+    //         this.flashEl.style.opacity = "1";
+    //     };
+    //     sound.addEventListener("playing", showWhite, { once: true });
+    //     sound.currentTime = this.flashSoundStart;
+    //     sound.play().catch(showWhite);
+    //     setTimeout(showWhite, 600);
+    // }
     playFlashbang() {
-        const sound = this.flashSound;
-        let fired = false;
-        const showWhite = () => {
-            if (fired) return;
-            fired = true;
-            this.whiteStart = this.clock.getElapsedTime();
-            this.flashEl.style.transition = "opacity 0.05s linear";
-            this.flashEl.style.opacity = "1";
-        };
-        sound.addEventListener("playing", showWhite, { once: true });
-        sound.currentTime = this.flashSoundStart;
-        sound.play().catch(showWhite);
-        setTimeout(showWhite, 600);
+        sounds.play("intro", { volume: 0.8 });
+        this.whiteStart = this.clock.getElapsedTime();
+        this.flashEl.style.transition = "opacity 0.05s linear";
+        this.flashEl.style.opacity = "1";
     }
 
     fadeOutFlash() {

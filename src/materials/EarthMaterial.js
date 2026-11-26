@@ -118,7 +118,6 @@ loadingManager.onLoad =
         }, 500);
     };
 
-
 loadingManager.onError =
     (url) => {
 
@@ -158,13 +157,11 @@ cloudTexture.wrapS =
     THREE.RepeatWrapping;
 cloudTexture.wrapT =
     THREE.ClampToEdgeWrapping;
-
 const nightTexture =
     tiffLoader.load(
         texturePath +
         "earth_nightlights_10K.tif"
     );
-
 nightTexture.colorSpace =
     THREE.SRGBColorSpace;
 nightTexture.anisotropy =
@@ -298,7 +295,6 @@ const cloudGeometry =
         256,
         256
     );
-
 const cloudMaterial =
     new THREE.ShaderMaterial({
         vertexShader:
@@ -327,7 +323,6 @@ const cloudMaterial =
         side:
             THREE.FrontSide
     });
-
 const clouds =
     new THREE.Mesh(
         cloudGeometry,
