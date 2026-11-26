@@ -9,9 +9,13 @@ import { Earth } from "../components/Earth";
 import { Hotspots } from "../components/Hotspots";
 import { CloudDescentScene } from "./CloudDescentScene";
 import { DiveController } from "./DiveController";
-import { CityPage } from "../pages/CityPage";
+// import { CityPage } from "../pages/CityPage";
 import { sounds } from "../utils/SoundManager";
 import { LOCATIONS, FOCUS_LON } from "../config/constants";
+
+import { MumbaiPage } from "../pages/MumbaiPage";
+import { KolkataPage } from "../pages/KolkataPage";
+import { BhopalPage } from "../pages/BhopalPage";
 
 export class EarthScene {
 
@@ -20,13 +24,15 @@ export class EarthScene {
         this.animationId = null;
         this.clock = new THREE.Clock();
 
+        this.activeCityPage = null;
+
         this.createRenderers();
         this.createCamera();
 
         this.caption = new Caption();
         this.loading = new LoadingScreen();
         this.cloudDive = new CloudDescentScene(this.renderer);
-        this.cityPage = new CityPage(() => this.leaveCity());
+        // this.cityPage = new CityPage(() => this.leaveCity());
 
         this.scene = new THREE.Scene();
         this.scene.background = new THREE.Color(0x000000);
@@ -43,11 +49,34 @@ export class EarthScene {
         this.hotspots = new Hotspots(this.camera, this.renderer.domElement);
         this.earth.group.add(this.hotspots.group);
 
+        // this.dive = new DiveController({
+        //     camera: this.camera,
+        //     earthGroup: this.earth.group,
+        //     onArrive: (city) => {
+        //         this.cityPage.show(city);
+        //         this.pauseTimer = setTimeout(() => {
+        //             if (this.dive.active) this.stop();
+        //         }, 900);
+        //     }
+        // });
+
         this.dive = new DiveController({
             camera: this.camera,
             earthGroup: this.earth.group,
             onArrive: (city) => {
-                this.cityPage.show(city);
+                // --- CHOOSE THE CORRECT PAGE BASED ON THE CITY ---
+                if (city === "Mumbai") {
+                    this.activeCityPage = new MumbaiPage(() => this.leaveCity());
+                } else if (city === "Kolkata") {
+                    this.activeCityPage = new KolkataPage(() => this.leaveCity());
+                } else if (city === "Bhopal") {
+                    this.activeCityPage = new BhopalPage(() => this.leaveCity());
+                }
+
+                if (this.activeCityPage) {
+                    this.activeCityPage.show();
+                }
+
                 this.pauseTimer = setTimeout(() => {
                     if (this.dive.active) this.stop();
                 }, 900);
@@ -133,7 +162,15 @@ export class EarthScene {
         sounds.stop("dive");
 
         this.hotspots.setVisible(true);
-        this.cityPage.hide();
+        // this.cityPage.hide();
+
+        if (this.activeCityPage) {
+            this.activeCityPage.hide();
+            this.activeCityPage.dispose();
+            this.activeCityPage = null;
+        }
+
+
         this.dive.reset();
         this.labelRenderer.domElement.style.opacity = "1";
         this.animate();
@@ -193,7 +230,10 @@ export class EarthScene {
         this.hotspots.dispose();
         this.earth.dispose();
         this.cloudDive.dispose();
-        this.cityPage.dispose();
+        if (this.activeCityPage) {
+            this.activeCityPage.dispose();
+        }
+        // this.cityPage.dispose();
         this.caption.dispose();
         this.loading.dispose();
         this.renderer.dispose();

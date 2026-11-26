@@ -1,0 +1,307 @@
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap');
+
+/* =========================================
+   1. BASE CITY PAGE STYLES
+   ========================================= */
+.city-page {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+  z-index: 1000;
+}
+
+.city-page::before {
+  content: "";
+  position: absolute;
+  top: -20px; left: -20px; right: -20px; bottom: -20px; 
+  background-image: var(--bg-image);
+  background-size: cover;
+  background-position: center;
+  filter: blur(12px) brightness(0.5); 
+  opacity: 0.85; 
+  z-index: -1;
+  transition: transform 0.6s ease;
+}
+
+.city-page.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.city-page.show::before {
+  transform: scale(1.05); 
+}
+
+/* Base Back Button (Used by Kolkata & Bhopal) */
+.city-back {
+  position: absolute;
+  top: 2rem;
+  left: 2rem;
+  padding: 10px 24px;
+  background: rgba(0, 0, 0, 0.25);
+  border: none; 
+  color: rgba(255, 255, 255, 0.7);
+  border-radius: 50px;
+  cursor: pointer;
+  backdrop-filter: blur(10px); 
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 1rem;
+  font-weight: 500;
+  font-family: inherit;
+  letter-spacing: 1px;
+  transition: all 0.3s ease;
+}
+
+.city-back:hover {
+  background: rgba(0, 0, 0, 0.5); 
+  color: #ffffff;
+}
+
+/* Base Content Box (Used by Kolkata & Bhopal) */
+.city-title {
+  font-size: 4.5rem;
+  margin: 0 0 2rem 0;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+  text-align: center;
+  color: white;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  animation: slideUp 0.6s ease-out forwards;
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.city-content {
+  background: rgba(20, 30, 40, 0.4);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  padding: 3rem 4rem;
+  max-width: 600px;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  font-size: 1.25rem;
+  line-height: 1.6;
+  color: #e0e0e0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  max-height: 60vh; 
+  overflow-y: auto;
+  animation: slideUp 0.6s ease-out 0.1s forwards;
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.city-content::-webkit-scrollbar { display: none; } 
+
+@keyframes slideUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+/* =========================================
+   2. KOLKATA & BHOPAL DYNAMIC COMPONENTS
+   ========================================= */
+/* Timeline */
+.timeline {
+  position: relative;
+  max-width: 400px;
+  margin: 1rem auto;
+  text-align: left;
+  border-left: 2px solid rgba(255, 255, 255, 0.2);
+  padding-left: 1.5rem;
+}
+.timeline-item { position: relative; margin-bottom: 1.5rem; }
+.timeline-item::before {
+  content: ''; position: absolute; left: -1.95rem; top: 0.2rem;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #00d2ff; box-shadow: 0 0 10px #00d2ff;
+}
+.timeline-item h4 { margin: 0; color: #00d2ff; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+.timeline-item p { margin: 0.3rem 0 0 0; font-size: 0.95rem; color: #ddd; }
+
+/* Skills Grid */
+.skills-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 1rem 0; }
+.skill-tag {
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 5px 15px; border-radius: 20px; font-size: 0.85rem;
+  transition: all 0.3s ease; cursor: default;
+}
+.skill-tag:hover {
+  background: #00d2ff; color: #000; transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 5px 15px rgba(0, 210, 255, 0.4); border-color: #00d2ff;
+}
+
+/* Buttons */
+.contact-actions { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; }
+.btn-primary, .btn-secondary {
+  padding: 10px 20px; border-radius: 8px; text-decoration: none;
+  font-weight: bold; font-size: 0.9rem; transition: 0.3s; cursor: pointer;
+}
+.btn-primary { background: #00d2ff; color: #000; border: none; }
+.btn-primary:hover { background: #fff; box-shadow: 0 0 15px rgba(255,255,255,0.5); }
+.btn-secondary { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.5); }
+.btn-secondary:hover { background: rgba(255, 255, 255, 0.1); border-color: #fff; }
+
+
+/* =========================================
+   3. MUMBAI: FULLSCREEN BROADSHEET STYLES
+   ========================================= */
+.city-page.mumbai-newspaper-theme {
+  background-color: #ebe7db; 
+  background-image: url('https://www.transparenttextures.com/patterns/old-mathematics.png'); 
+  display: block; 
+  overflow-y: auto; 
+  padding: 0;
+}
+
+/* Disable the default blurred image background for Mumbai */
+.city-page.mumbai-newspaper-theme::before { display: none; }
+/* Hide the default back button for Mumbai */
+.city-page.mumbai-newspaper-theme .city-back { display: none !important; }
+.city-page.mumbai-newspaper-theme .city-title { display: none; }
+
+/* 3D Wrapper for Page Turn */
+.newspaper-wrapper {
+  perspective: 2500px;
+  width: 100%;
+  min-height: 100vh;
+  transform-style: preserve-3d;
+  background-color: #ebe7db; 
+}
+
+.newspaper-fullscreen {
+  width: 100%;
+  min-height: 100vh;
+  padding: 1.5rem 3rem;
+  box-sizing: border-box;
+  position: relative;
+  backface-visibility: hidden; /* Prevents glitching during flip */
+}
+
+/* Masthead */
+.np-header {
+  border-top: 4px solid #111;
+  border-bottom: 4px solid #111;
+  padding: 1rem 0;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+.np-header-top, .np-header-bottom {
+  display: flex; justify-content: space-between;
+  font-family: 'Lora', serif; font-size: 0.75rem;
+  text-transform: uppercase; letter-spacing: 2px; color: #333;
+}
+.np-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 7rem; font-weight: 900;
+  margin: 0.5rem 0; line-height: 0.8;
+  letter-spacing: -3px; color: #111; text-transform: uppercase;
+}
+
+/* Typography */
+.np-headline {
+  font-family: 'Playfair Display', serif;
+  font-size: 3.5rem; font-weight: 900;
+  line-height: 1.1; text-transform: uppercase;
+  margin: 0 0 0.5rem 0; text-align: center; color: #111;
+}
+.np-subheadline {
+  font-family: 'Lora', serif; font-size: 1.2rem; font-style: italic;
+  text-align: center; border-bottom: 2px solid #111;
+  padding-bottom: 1rem; margin-top: 0; margin-bottom: 1.5rem; color: #333;
+}
+
+/* The 4-Column Magic */
+.np-columns {
+  column-count: 4;
+  column-gap: 2rem;
+  column-rule: 1px solid #111;
+  text-align: justify;
+  font-family: 'Lora', serif;
+  color: #222;
+}
+.np-columns p { font-size: 0.95rem; line-height: 1.5; margin-top: 0; margin-bottom: 1rem; }
+.np-lead::first-letter {
+  font-family: 'Playfair Display', serif; font-size: 4.5rem; font-weight: 900;
+  float: left; line-height: 0.7; margin-right: 10px; margin-top: 6px; color: #111;
+}
+
+/* Pull Quote */
+.np-pull-quote {
+  font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: bold;
+  text-align: center; border-top: 2px solid #111; border-bottom: 2px solid #111;
+  padding: 1rem 0; margin: 1rem 0; break-inside: avoid;
+}
+
+/* Links */
+.np-columns a {
+  color: #111; font-weight: bold; text-decoration: underline;
+  text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color 0.2s;
+}
+.np-columns a:hover { color: #a81c1c; }
+
+.np-section-title {
+  font-family: 'Playfair Display', serif; font-size: 1.1rem;
+  text-transform: uppercase; margin-top: 1.5rem; margin-bottom: 0.5rem;
+  border-bottom: 1px solid #111; padding-bottom: 3px;
+}
+.np-contact-list { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+.np-contact-list li { margin-bottom: 5px; }
+
+/* The Vintage Stamp Button */
+.np-stamp-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 100; }
+.np-stamp-btn {
+  background: transparent; border: 3px dashed #a81c1c; color: #a81c1c;
+  font-family: 'Playfair Display', serif; font-weight: 900;
+  padding: 15px 25px; font-size: 1.2rem; cursor: pointer;
+  transform: rotate(-5deg); opacity: 0.85; transition: all 0.2s ease;
+  display: flex; flex-direction: column; align-items: center;
+  box-shadow: 2px 2px 0 rgba(168, 28, 28, 0.2);
+}
+.np-stamp-btn span { letter-spacing: 3px; line-height: 1; }
+.np-stamp-btn small { font-size: 0.7rem; font-family: 'Lora', serif; letter-spacing: 5px; margin-top: 5px; }
+.np-stamp-btn:hover {
+  transform: rotate(0deg) scale(1.05); opacity: 1;
+  background: rgba(168, 28, 28, 0.05); box-shadow: 4px 4px 0 rgba(168, 28, 28, 0.3);
+}
+
+/* =========================================
+   4. PAGE TURN ANIMATION
+   ========================================= */
+.newspaper-wrapper.page-turning .newspaper-fullscreen {
+  animation: turnPageFull 1s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+  transform-origin: left center;
+  box-shadow: 20px 0 50px rgba(0,0,0,0.5);
+}
+
+@keyframes turnPageFull {
+  0% { transform: rotateY(0deg); opacity: 1; }
+  100% { transform: rotateY(-180deg); opacity: 0; }
+}
+
+/* =========================================
+   5. RESPONSIVE DESIGN
+   ========================================= */
+@media (max-width: 1024px) {
+  .np-columns { column-count: 3; }
+  .np-title { font-size: 5rem; }
+}
+
+@media (max-width: 768px) {
+  .np-columns { column-count: 2; }
+  .np-title { font-size: 3.5rem; }
+  .np-stamp-container { position: relative; bottom: auto; right: auto; text-align: center; margin-top: 2rem; }
+  .np-stamp-btn { transform: rotate(0); margin: 0 auto; }
+}
+
+@media (max-width: 500px) {
+  .np-columns { column-count: 1; }
+}
