@@ -1,4 +1,4 @@
-# 🌍 3D Interactive Developer Portfolio | Abhijeet Biswas
+# 3D Interactive Developer Portfolio | Abhijeet Biswas
 
 <p align="center">
   <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"/>
