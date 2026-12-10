@@ -83,12 +83,28 @@ export class IntroScene {
             this.playFlashbang();
         }
 
+        // if (this.whiteStart !== null && !this.finished && t - this.whiteStart >= this.flashHold) {
+        //     this.finished = true;
+        //     if (this.onFinish) {
+        //         this.onFinish();
+        //     }
+        //     this.fadeOutFlash();
+        //     return;
+        // }
         if (this.whiteStart !== null && !this.finished && t - this.whiteStart >= this.flashHold) {
             this.finished = true;
-            if (this.onFinish) {
-                this.onFinish();
-            }
+            
+            // 1. Start fading the white screen out FIRST
             this.fadeOutFlash();
+
+            // 2. Then try to load the Earth. If it fails, the white screen still fades.
+            try {
+                if (this.onFinish) {
+                    this.onFinish();
+                }
+            } catch (error) {
+                console.error("Failed to start EarthScene:", error);
+            }
             return;
         }
         this.renderer.render(this.scene, this.camera);

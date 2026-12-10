@@ -1,7 +1,6 @@
 import "./style.css";
 import { sounds } from "./utils/SoundManager";
 import { IntroScene } from "./scenes/IntroScene";
-import { EarthScene } from "./scenes/EarthScene";
 
 sounds.load("intro", "/sounds/flash.mp3");
 sounds.load("type",  "/sounds/type.mp3");
@@ -15,10 +14,11 @@ intro.start();
 intro.canFinish = () => earth?.ready === true;
 intro.onFinish = () => {
     intro.dispose();
-    earth.start();
+    if (earth) earth.start();
 };
 
-setTimeout(() => {
+setTimeout(async () => {
+    const { EarthScene } = await import("./scenes/EarthScene");
     earth = new EarthScene();
 }, 1500);
 
@@ -31,7 +31,6 @@ gate.innerHTML = `
   <div class="hud-label hud-label-tl">TRAJECTORY // EARTH</div>
   <div class="hud-label hud-label-tr">SHIELDS // <span id="hud-shield">0%</span></div>
 
-  <!-- SCATTERED FLOATING RINGS -->
   <div class="float-ring ring-1">
     <svg viewBox="0 0 200 200" class="spin-reverse-slow"><circle cx="100" cy="100" r="95" stroke-dasharray="30 15 60 15" stroke-width="1.5"/></svg>
     <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" stroke-width="2"/></svg>
@@ -62,7 +61,6 @@ gate.innerHTML = `
     </svg>
   </div>
 
-  <!-- CENTER READOUT (TOP CENTER) -->
   <div class="hud-readout"><span id="hud-dist">384,400</span><small>KM TO TARGET</small></div>
 
   <div class="hud-log"></div>
@@ -80,7 +78,6 @@ const dist   = gate.querySelector("#hud-dist");
 const shield = gate.querySelector("#hud-shield");
 const prompt = gate.querySelector(".hud-prompt");
 
-// ADDED MORE LINES TO EXTEND THE SEQUENCE
 const bootLines = [
     "> Initializing warp drive...",
     "> Plotting trajectory to Earth...",
@@ -95,7 +92,8 @@ const bootLines = [
 let lineIndex = 0;
 let shownDist = 384400;
 
-function tweenDistance(to, ms = 2000) {
+// Tween the distance counter
+function tweenDistance(to, ms = 1500) {
     const from = shownDist;
     const t0 = performance.now();
     const step = (now) => {
@@ -119,14 +117,17 @@ function typeNextLine() {
         const pct = lineIndex / bootLines.length;
         shield.textContent = `${Math.round(pct * 100)}%`;
         
+        // Tween distance to 0
         tweenDistance(Math.round(384400 * (1 - pct)));
         
-        setTimeout(typeNextLine, 2000); 
+        // Sped up typing to 1500ms so it finishes exactly with the 12s 3D warp
+        setTimeout(typeNextLine, 1500); 
     } else {
+        // All lines typed, distance is 0
         setTimeout(() => {
-            prompt.classList.add("show");
+            prompt.classList.add("show"); // Shows "Arrived..."
             
-            // INCREASED DELAY TO GIVE YOU TIME TO READ BEFORE FADING
+            // Wait 2 seconds on the "Arrived" screen, then automatically fade out
             setTimeout(() => {
                 screenFade.classList.add("active");
                 gate.classList.add("leaving");
@@ -134,17 +135,19 @@ function typeNextLine() {
                 setTimeout(() => {
                     gate.remove();
                     
+                    // Fade back in to reveal the Earth Scene
                     setTimeout(() => {
                         screenFade.classList.remove("active");
                         setTimeout(() => screenFade.remove(), 1000);
-                    }, 1500); // Increased wait in black
+                    }, 1000); 
 
                 }, 600); 
 
-            }, 5000); // Increased wait before fading out
+            }, 2000); 
             
         }, 1000);
     }
 }
 
+// Start the sequence automatically
 setTimeout(typeNextLine, 800);
