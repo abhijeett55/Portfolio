@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { createStarMaterial } from "../materials/StarMaterial";
 
-const STAR_COUNT = 5000;
+const STAR_COUNT = 3000;
 
 const COLOR_PALETTE = [
     new THREE.Color(0xffffff),
