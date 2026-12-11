@@ -7,22 +7,36 @@ class SoundManager {
     this.playing = {};
 
     const unlock = () => {
-      this.ctx.resume();
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("keydown", unlock);
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume();
+      }
+      // Keep listeners active instead of removing them immediately
     };
     window.addEventListener("pointerdown", unlock);
     window.addEventListener("keydown", unlock);
   }
 
   async load(name, url) {
-    const data = await (await fetch(url)).arrayBuffer();
-    this.buffers[name] = await this.ctx.decodeAudioData(data);
+    try {
+      const data = await (await fetch(url)).arrayBuffer();
+      this.buffers[name] = await this.ctx.decodeAudioData(data);
+    } catch (e) {
+      console.warn(`Failed to load sound: ${name}`, e);
+    }
   }
 
   play(name, { volume = 1, loop = false, fadeIn = 0 } = {}) {
     const buffer = this.buffers[name];
-    if (!buffer || this.ctx.state !== "running") return false;
+    
+    // If the browser suspended the audio, try to resume it
+    if (this.ctx.state === "suspended") {
+        this.ctx.resume();
+    }
+
+    // If buffer isn't loaded yet, or context is still suspended, return false
+    if (!buffer || this.ctx.state !== "running") {
+        return false;
+    }
 
     const src = this.ctx.createBufferSource();
     src.buffer = buffer;

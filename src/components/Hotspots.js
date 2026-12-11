@@ -97,7 +97,7 @@ export class Hotspots {
         const ray = this.raycaster.ray;
         if (ray.intersectSphere(this.globe, this.tmp) &&
             ray.origin.distanceTo(this.tmp) < hits[0].distance) {
-            return null;   // globe is in front of the pin
+            return null;
         }
         return hits[0].object.userData.name;
     }

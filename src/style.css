@@ -203,6 +203,8 @@ canvas {
   background: #05080f; color: #fff;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   opacity: 0; pointer-events: none; transition: opacity 0.8s ease;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
 }
 .city-page.show { opacity: 1; pointer-events: auto; }
 .city-back {
