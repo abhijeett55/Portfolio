@@ -1,0 +1,35 @@
+/* =========================================
+   PLANET LABELS & CAPTIONS (Earth UI)
+   ========================================= */
+.planet-caption {
+    position: fixed; bottom: 8%; left: 6%; z-index: 20;
+    pointer-events: none; opacity: 0; transition: opacity 0.6s ease;
+}
+.planet-caption.show { opacity: 1; }
+
+.planet-caption-name {
+    font-family: "Arial Narrow", Arial, sans-serif;
+    font-weight: 300; letter-spacing: 4px; font-size: 22px;
+    color: #ffffff; text-transform: uppercase; min-height: 26px;
+}
+
+.planet-caption-year {
+    font-family: "Arial Narrow", Arial, sans-serif;
+    font-weight: 300; letter-spacing: 3px; font-size: 14px;
+    color: #9fd8ff; margin-top: 4px; min-height: 18px;
+}
+
+.planet-label {
+  font-family: "Courier New", monospace; font-size: 11px;
+  letter-spacing: .25em; text-transform: uppercase; color: #cfeee6;
+  padding: 2px 8px; border-left: 2px solid #4fe3c1;
+  background: rgba(5, 25, 30, .35);
+  text-shadow: 0 0 6px #000, 0 0 10px rgba(79, 227, 193, .6);
+  transition: color .2s, background .2s, letter-spacing .2s;
+}
+
+.planet-label.hot { 
+  color: #fff; 
+  letter-spacing: .35em; 
+  background: rgba(79, 227, 193, .25); 
+}

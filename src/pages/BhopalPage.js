@@ -6,17 +6,17 @@ export class BhopalPage {
     this.el = document.createElement("div");
     this.el.className = "bhopal-rain-theme";
     
-    // Removed the text overlays completely
     this.el.innerHTML = `
       <div class="cinematic-vignette"></div>
-      <button class="cyber-exit-btn" id="back-btn">
-        <span class="blink-dot"></span> Back
-      </button>
+      
+      <!-- The Realistic 3D Sphere Button -->
+      <div class="sun-back-btn" id="back-btn" title="Return to Earth">
+        <div class="sun-core"></div>
+      </div>
     `;
     
     document.body.appendChild(this.el);
     
-    // Initialize 3D Rain Scene
     this.scene = new BhopalScene(this.el, onBack);
     
     this.el.querySelector("#back-btn").addEventListener("click", onBack);

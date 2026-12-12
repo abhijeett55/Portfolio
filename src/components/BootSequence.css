@@ -1,0 +1,137 @@
+/* =========================================
+   SPACESHIP HUD BOOT SCREEN (TRANSPARENT)
+   ========================================= */
+.boot-sequence {
+  position: fixed; inset: 0; z-index: 9999; overflow: hidden;
+  
+  background: radial-gradient(circle at 50% 50%, transparent 20%, rgba(2, 4, 7, 0.8) 60%, #000 100%);
+  backdrop-filter: blur(4px); 
+  -webkit-backdrop-filter: blur(4px);
+  
+  color: #bff5e8; 
+  font-family: "Courier New", monospace;
+  transition: opacity .8s ease-out, transform .8s ease-in;
+}
+
+.boot-sequence.leaving { 
+  opacity: 0; 
+  transform: scale(1.1); 
+}
+
+.boot-sequence::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+}
+
+/* =========================================
+   SCATTERED FLOATING RINGS (DETAILED)
+   ========================================= */
+.float-ring { 
+  position: absolute; 
+  filter: drop-shadow(0 0 8px rgba(79, 227, 193, 0.4)); 
+}
+
+.float-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  transform-origin: center center;
+}
+
+/* --- Ring 1 (Top Right) --- */
+.ring-1 { top: 12vh; right: 10vw; width: 280px; height: 280px; }
+.ring-1 svg { stroke: #4fe3c1; }
+.ring-1 .spin-fast { animation: spin 15s linear infinite; }
+.ring-1 .spin-slow { animation: spin 30s linear infinite reverse; }
+.ring-1 .spin-reverse-slow { animation: spin 45s linear infinite; }
+.ring-1 .pulse-slow { animation: pulse-ring 3s ease-in-out infinite; stroke: #cfeee6; }
+
+/* --- Ring 2 (Bottom Right) --- */
+.ring-2 { bottom: 12vh; right: 25vw; width: 220px; height: 220px; }
+.ring-2 svg { stroke: #ff6a3d; filter: drop-shadow(0 0 10px rgba(255, 106, 61, 0.6)); }
+.ring-2 .spin-fast { animation: spin 8s linear infinite reverse; }
+.ring-2 .spin-slow { animation: spin 25s linear infinite; }
+.ring-2 .spin-reverse-fast { animation: spin 12s linear infinite; stroke: #cfeee6; }
+.ring-2 circle[fill] { fill: #ff6a3d; }
+
+/* --- Ring 3 (Top Left) --- */
+.ring-3 { top: 15vh; left: 15vw; width: 160px; height: 160px; }
+.ring-3 svg { stroke: #cfeee6; }
+.ring-3 .spin-slow { animation: spin 20s linear infinite; stroke: #4fe3c1; }
+.ring-3 .spin-reverse-fast { animation: spin 10s linear infinite reverse; }
+.ring-3 .pulse-fast { animation: pulse-ring 1.5s ease-in-out infinite; stroke: #ff6a3d; }
+
+/* =========================================
+   CENTER READOUT (UPPER CENTER)
+   ========================================= */
+.hud-readout {
+  position: absolute; 
+  top: 3vh; 
+  left: 50%;
+  transform: translateX(-50%); 
+  display: flex; 
+  flex-direction: column;
+  align-items: center; 
+  justify-content: center; 
+  text-align: center;
+  font-size: clamp(30px, 5vh, 60px); 
+  letter-spacing: .15em; 
+  text-shadow: 0 0 20px rgba(79, 227, 193, 0.8); 
+  z-index: 10;
+}
+
+.hud-readout small { 
+  font-size: .35em; 
+  color: #4fe3c1; 
+  letter-spacing: .3em; 
+  margin-top: 5px;
+}
+
+/* =========================================
+   LOG PANEL, LABELS, CORNERS
+   ========================================= */
+.hud-log {
+  position: absolute; left: 6vw; top: 55%; transform: translateY(-50%);
+  width: min(40vw, 500px); min-height: 200px; padding: 20px;
+  border: 1px solid #4fe3c180; 
+  background: rgba(5, 25, 30, 0.4); 
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+}
+
+.hud-log p {
+  margin: 10px 0; 
+  font-size: clamp(14px, 2vh, 18px); 
+  text-shadow: 0 0 8px rgba(79,227,193,.6);
+  animation: fadeIn .3s forwards;
+}
+
+.hud-label { position: absolute; font-size: 14px; letter-spacing: .25em; color: #4fe3c1; }
+.hud-label-tl { top: 3vh; left: 4vw; }
+.hud-label-tr { top: 3vh; right: 4vw; }
+
+.hud-corner { position: absolute; width: 36px; height: 36px; border: 2px solid #cfeee6; }
+.hud-corner.tl { top: 2vh; left: 2vw; border-right: 0; border-bottom: 0; }
+.hud-corner.tr { top: 2vh; right: 2vw; border-left: 0; border-bottom: 0; }
+.hud-corner.bl { bottom: 2vh; left: 2vw; border-right: 0; border-top: 0; }
+.hud-corner.br { bottom: 2vh; right: 2vw; border-left: 0; border-top: 0; }
+
+.hud-prompt {
+  position: absolute; bottom: 4vh; width: 100%; text-align: center;
+  letter-spacing: .3em; font-weight: bold; color: #fff; opacity: 0;
+  font-size: 1.2rem;
+  text-shadow: 0 0 10px #fff, 0 0 20px #4fe3c1;
+}
+
+.hud-prompt.show { animation: fadeIn .4s forwards, blink 1.2s step-end .4s infinite; }
+
+/* =========================================
+   KEYFRAMES
+   ========================================= */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse-ring { 0%, 100% { transform: scale(1); opacity: 0.6; } 50% { transform: scale(1.05); opacity: 1; } }
+@keyframes fadeIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }

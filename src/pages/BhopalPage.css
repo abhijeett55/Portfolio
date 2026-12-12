@@ -117,6 +117,76 @@
 }
 
 /* =========================================
+   REALISTIC 3D SUN BACK BUTTON
+   ========================================= */
+.sun-back-btn {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  width: 50px;
+  height: 50px;
+  cursor: pointer;
+  z-index: 100;
+  border-radius: 50%;
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.sun-back-btn:hover {
+  transform: scale(1.15);
+}
+
+/* The 3D Sphere */
+.sun-core {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  
+  /* This gradient creates the realistic 3D sphere lighting (highlight top-left, shadow bottom-right) */
+  background: radial-gradient(
+    circle at 30% 30%, 
+    #ffffff 0%, 
+    #fff5c2 15%, 
+    #ffcc00 40%, 
+    #ff8800 80%, 
+    #cc3300 100%
+  );
+  
+  /* Inner shadow for depth, and outer glow for light emission */
+  box-shadow: 
+    inset -5px -5px 15px rgba(0, 0, 0, 0.6), /* Dark side of the sphere */
+    0 0 20px rgba(255, 170, 0, 0.8),         /* Close glow */
+    0 0 40px rgba(255, 136, 0, 0.4);         /* Far glow */
+    
+  animation: sun-glow 3s infinite alternate;
+}
+
+/* A very subtle pulsing light effect */
+@keyframes sun-glow {
+  0% {
+    box-shadow: 
+      inset -5px -5px 15px rgba(0, 0, 0, 0.6),
+      0 0 20px rgba(255, 170, 0, 0.8),
+      0 0 40px rgba(255, 136, 0, 0.4);
+  }
+  100% {
+    box-shadow: 
+      inset -5px -5px 15px rgba(0, 0, 0, 0.6),
+      0 0 25px rgba(255, 200, 0, 1),
+      0 0 60px rgba(255, 136, 0, 0.6);
+  }
+}
+
+@media (max-width: 768px) {
+  .sun-back-btn {
+    top: 20px;
+    left: 20px;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+
+/* =========================================
    HTML BURST EFFECT (When catching a drop)
    ========================================= */
 .cyber-burst-text {

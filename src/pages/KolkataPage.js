@@ -1,8 +1,4 @@
 import './KolkataPage.css';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export class KolkataPage {
   constructor(onBack) {
@@ -12,12 +8,12 @@ export class KolkataPage {
     this.el.innerHTML = `
       <button class="tram-back-btn" id="back-btn">⏎ RETURN TO ORBIT</button>
       
-      <div class="tram-title">
-        <p>Scroll down or swipe up to ride the tram</p>
+      <div class="drag-hint">
+        <span>←</span> Drag Left / Right to ride the tram <span>→</span>
       </div>
 
-      <div class="scroll-wrapper" id="scroll-wrapper">
-        <div class="sticky-wrapper">
+      <div class="scroll-wrapper">
+        <div class="track-content">
           
           <div class="sky"></div>
           <div class="howrah-bridge"></div>
@@ -26,16 +22,13 @@ export class KolkataPage {
 
           <div class="tram-track-container" id="tram-track">
             
-            
-
-            <!-- Station 2: VIT Bhopal -->
+            <!-- Station 1 -->
             <div class="station">
               <div class="station-pole"></div>
               <div class="station-card">
                 <div class="edu-header">
                   <div class="institution-badge vit-badge">
                     <svg viewBox="0 0 100 100">
-                      <!-- Stylized VIT Academic Crest -->
                       <circle cx="50" cy="50" r="40" fill="#0a1018" stroke="#00ffcc" stroke-width="4"/>
                       <polygon points="50,20 60,45 85,45 65,60 75,85 50,70 25,85 35,60 15,45 40,45" fill="#00ffcc"/>
                     </svg>
@@ -51,14 +44,13 @@ export class KolkataPage {
               </div>
             </div>
             
-            <!-- Station 1: University of Mumbai -->
+            <!-- Station 2 -->
             <div class="station">
               <div class="station-pole"></div>
               <div class="station-card">
                 <div class="edu-header">
                   <div class="institution-badge mumbai-badge">
                     <svg viewBox="0 0 100 100">
-                      <!-- Stylized Mumbai University Shield -->
                       <path d="M50 10 L85 25 L80 75 L50 90 L20 75 L15 25 Z" fill="#1a2a40" stroke="#ffaa00" stroke-width="4"/>
                       <path d="M40 50 Q50 30 60 50 Q50 70 40 50" fill="#ffaa00"/>
                       <rect x="45" y="70" width="10" height="10" fill="#ffaa00"/>
@@ -75,14 +67,13 @@ export class KolkataPage {
               </div>
             </div>
 
-            <!-- Station 3: Deccan Education Society -->
+            <!-- Station 3 -->
             <div class="station">
               <div class="station-pole"></div>
               <div class="station-card">
                 <div class="edu-header">
                   <div class="institution-badge des-badge">
                     <svg viewBox="0 0 100 100">
-                      <!-- Stylized Deccan Education Shield -->
                       <path d="M20 20 L80 20 L80 60 Q50 90 20 60 Z" fill="#111820" stroke="#8899aa" stroke-width="4"/>
                       <circle cx="50" cy="45" r="12" fill="#8899aa"/>
                       <rect x="45" y="60" width="10" height="15" fill="#8899aa"/>
@@ -98,16 +89,14 @@ export class KolkataPage {
               </div>
             </div>
 
-            <!-- Station 4: K.V.V English High School -->
+            <!-- Station 4 -->
             <div class="station">
               <div class="station-pole"></div>
               <div class="station-card">
                 <div class="edu-header">
                   <div class="institution-badge kvv-badge">
                     <svg viewBox="0 0 100 100">
-                      <!-- Stylized K.V.V English High School Crest -->
                       <path d="M50 10 L85 20 L85 55 Q50 95 15 55 L15 20 Z" fill="#101a25" stroke="#4fe3c1" stroke-width="4"/>
-                      <!-- Open Book motif inside -->
                       <path d="M30 50 Q50 40 50 55 Q50 40 70 50 L70 70 Q50 60 50 75 Q50 60 30 70 Z" fill="#4fe3c1"/>
                     </svg>
                   </div>
@@ -121,7 +110,7 @@ export class KolkataPage {
               </div>
             </div>
 
-            <!-- The Vintage Train -->
+            <!-- The Realistic Vintage Train -->
             <div class="tram-train" id="tram">
               <div class="tram-car passenger">
                 <div class="tram-roof"></div>
@@ -152,6 +141,14 @@ export class KolkataPage {
                   <div class="tram-window"></div>
                   <div class="tram-window"></div>
                   <div class="tram-stripe"></div>
+                  
+                  <div class="steam-container">
+                    <div class="steam"></div>
+                    <div class="steam"></div>
+                    <div class="steam"></div>
+                    <div class="steam"></div>
+                  </div>
+
                   <div class="tram-headlight"><div class="light-beam"></div></div>
                 </div>
                 <div class="tram-undercarriage"><div class="wheel"></div><div class="wheel"></div></div>
@@ -165,51 +162,46 @@ export class KolkataPage {
     
     this.el.querySelector("#back-btn").addEventListener("click", onBack);
     document.body.appendChild(this.el);
+    
+    this.initDragToScroll();
   }
 
-  initScrollAnimation() {
-    const track = this.el.querySelector('#tram-track');
-    const tramTrain = this.el.querySelector('#tram');
-    const scrollWrapper = this.el.querySelector('#scroll-wrapper');
+  initDragToScroll() {
+    const slider = this.el; 
+    
+    let isDown = false;
+    let startX;
+    let scrollLeft;
 
-    setTimeout(() => {
-      const trackWidth = track.scrollWidth;
-      scrollWrapper.style.height = `${window.innerHeight + trackWidth}px`;
+    // FIX 1: Add e.preventDefault() to stop text selection
+    slider.addEventListener('mousedown', (e) => {
+      isDown = true;
+      slider.style.cursor = 'grabbing';
+      startX = e.pageX - slider.offsetLeft;
+      scrollLeft = slider.scrollLeft;
+      e.preventDefault(); // Stops the browser from trying to drag the div like an image
+    });
 
-      gsap.to(track, {
-        x: () => -(trackWidth - window.innerWidth + 200), 
-        ease: "none",
-        scrollTrigger: {
-          trigger: scrollWrapper,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 1, 
-          invalidateOnRefresh: true,
-          scroller: this.el, 
-        }
-      });
+    slider.addEventListener('mouseleave', () => {
+      isDown = false;
+      slider.style.cursor = 'grab';
+    });
 
-      gsap.to(tramTrain, {
-        y: -4,
-        repeat: -1,
-        yoyo: true,
-        duration: 0.15,
-        ease: "sine.inOut"
-      });
-      
-      ScrollTrigger.refresh();
-    }, 100);
+    slider.addEventListener('mouseup', () => {
+      isDown = false;
+      slider.style.cursor = 'grab';
+    });
+
+    slider.addEventListener('mousemove', (e) => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - slider.offsetLeft;
+      const walk = (x - startX) * 2; 
+      slider.scrollLeft = scrollLeft - walk;
+    });
   }
 
-  show() { 
-    this.el.classList.add("show"); 
-    this.initScrollAnimation();
-  }
-  
+  show() { this.el.classList.add("show"); }
   hide() { this.el.classList.remove("show"); }
-  
-  dispose() { 
-    ScrollTrigger.getAll().forEach(t => t.kill());
-    this.el.remove(); 
-  }
+  dispose() { this.el.remove(); }
 }

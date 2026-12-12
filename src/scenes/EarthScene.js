@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import "../style.css";
+import "./EarthScene.css";
 import { CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import { createStars } from "../components/SolarSystemStar";
 import { Caption } from "../components/Caption";
@@ -9,7 +9,6 @@ import { Earth } from "../components/Earth";
 import { Hotspots } from "../components/Hotspots";
 import { CloudDescentScene } from "./CloudDescentScene";
 import { DiveController } from "./DiveController";
-// import { CityPage } from "../pages/CityPage";
 import { sounds } from "../utils/SoundManager";
 import { LOCATIONS, FOCUS_LON } from "../config/constants";
 
