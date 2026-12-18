@@ -12,9 +12,9 @@ import { DiveController } from "./DiveController";
 import { sounds } from "../utils/SoundManager";
 import { LOCATIONS, FOCUS_LON } from "../config/constants";
 
-import { MumbaiPage } from "../pages/MumbaiPage";
+import { Mumbai } from "../pages/Mumbai";
 import { KolkataPage } from "../pages/KolkataPage";
-import { BhopalPage } from "../pages/BhopalPage";
+import { Bhopal } from "../pages/Bhopal";
 
 export class EarthScene {
 
@@ -65,11 +65,11 @@ export class EarthScene {
             onArrive: (city) => {
                 // --- CHOOSE THE CORRECT PAGE BASED ON THE CITY ---
                 if (city === "Mumbai") {
-                    this.activeCityPage = new MumbaiPage(() => this.leaveCity());
+                    this.activeCityPage = new Mumbai(() => this.leaveCity());
                 } else if (city === "Kolkata") {
                     this.activeCityPage = new KolkataPage(() => this.leaveCity());
                 } else if (city === "Bhopal") {
-                    this.activeCityPage = new BhopalPage(() => this.leaveCity());
+                    this.activeCityPage = new Bhopal(() => this.leaveCity());
                 }
 
                 if (this.activeCityPage) {
