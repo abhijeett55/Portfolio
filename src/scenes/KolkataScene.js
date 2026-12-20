@@ -1,71 +1,5 @@
 import * as THREE from "three";
-
-/* -------------------------------------------------------------------------- */
-/*                   EDIT YOUR EDUCATION DATA HERE (4 SLIDES)                 */
-/* -------------------------------------------------------------------------- */
-
-export const EDUCATION = [
-  {
-    step: "01",
-    short: "B.TECH · CSE",
-    degree: "B.Tech — Computer Science & Engineering",
-    institution: "Your University Name",
-    years: "2019 — 2023",
-    score: "CGPA 8.7 / 10",
-    location: "City, Country",
-    summary:
-      "Core computer science degree covering data structures, algorithms, operating systems, DBMS, computer networks and software engineering, with a focus on distributed systems and applied web engineering.",
-    highlights: [
-      "Final-year project: interactive 3D WebGL portfolio (this experience)",
-      "Coursework: DSA, OS, DBMS, Computer Networks, OOP, System Design",
-    ],
-  },
-  {
-    step: "02",
-    short: "HIGHER SECONDARY",
-    degree: "Higher Secondary (Class XII) — Science",
-    institution: "Your School / College Name",
-    years: "2017 — 2019",
-    score: "92%",
-    location: "City, Country",
-    summary:
-      "Completed senior secondary education with Physics, Chemistry, Mathematics and Computer Science; built foundational programming and problem-solving skills.",
-    highlights: [
-      "Awarded school merit certificate for academic performance",
-      "Intro to programming and mathematics olympiad participation",
-    ],
-  },
-  {
-    step: "03",
-    short: "SECONDARY",
-    degree: "Secondary (Class X)",
-    institution: "Your School Name",
-    years: "2015 — 2017",
-    score: "94%",
-    location: "City, Country",
-    summary:
-      "Completed secondary education with distinction across mathematics, sciences and languages; first exposure to computer fundamentals.",
-    highlights: [
-      "Top 5% of graduating class",
-      "School science exhibition — winner (working robotics model)",
-    ],
-  },
-  {
-    step: "04",
-    short: "CERTIFICATIONS",
-    degree: "Certifications & Continuous Learning",
-    institution: "Coursera · Udemy · Open Source",
-    years: "2020 — Present",
-    score: "4+ credentials",
-    location: "Remote",
-    summary:
-      "Ongoing professional development in full-stack engineering, cloud deployment, and real-time 3D graphics.",
-    highlights: [
-      "Cloud & DevOps fundamentals — CI/CD pipelines and containerised deploys",
-      "Advanced JavaScript / TypeScript and modern frontend architecture",
-    ],
-  },
-];
+import { EDUCATION } from "../config/education";
 
 /* -------------------------------------------------------------------------- */
 /*                             BRIDGE / SLIDE CONFIG                          */
@@ -844,16 +778,6 @@ export class KolkataScene {
     ctx.fillStyle = "#ffe8c8";
     ctx.font = 'bold 62px "Courier New", monospace';
     ctx.fillText(edu.step || "01", 128, 116);
-
-    let label = (edu.short || "").toUpperCase();
-    let size = 22;
-    ctx.font = `bold ${size}px "Courier New", monospace`;
-    while (ctx.measureText(label).width > 200 && size > 10) {
-      size -= 1;
-      ctx.font = `bold ${size}px "Courier New", monospace`;
-    }
-    ctx.fillStyle = "rgba(255, 214, 168, 0.95)";
-    ctx.fillText(label, 128, 170);
 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;

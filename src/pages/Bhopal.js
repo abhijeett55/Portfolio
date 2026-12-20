@@ -1,4 +1,3 @@
-// src/pages/Bhopal.js
 import * as THREE from 'three';
 import './Bhopal.css';
 

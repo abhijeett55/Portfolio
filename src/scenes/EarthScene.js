@@ -31,7 +31,6 @@ export class EarthScene {
         this.caption = new Caption();
         this.loading = new LoadingScreen();
         this.cloudDive = new CloudDescentScene(this.renderer);
-        // this.cityPage = new CityPage(() => this.leaveCity());
 
         this.scene = new THREE.Scene();
         this.scene.background = new THREE.Color(0x000000);
@@ -48,22 +47,12 @@ export class EarthScene {
         this.hotspots = new Hotspots(this.camera, this.renderer.domElement);
         this.earth.group.add(this.hotspots.group);
 
-        // this.dive = new DiveController({
-        //     camera: this.camera,
-        //     earthGroup: this.earth.group,
-        //     onArrive: (city) => {
-        //         this.cityPage.show(city);
-        //         this.pauseTimer = setTimeout(() => {
-        //             if (this.dive.active) this.stop();
-        //         }, 900);
-        //     }
-        // });
-
         this.dive = new DiveController({
             camera: this.camera,
             earthGroup: this.earth.group,
             onArrive: (city) => {
-                // --- CHOOSE THE CORRECT PAGE BASED ON THE CITY ---
+                sounds.stop("dive");
+
                 if (city === "Mumbai") {
                     this.activeCityPage = new Mumbai(() => this.leaveCity());
                 } else if (city === "Kolkata") {

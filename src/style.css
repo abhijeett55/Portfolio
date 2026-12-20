@@ -7,12 +7,11 @@ body {
     overflow: hidden;
     background-color: #000; 
     font-family: 'Courier New', Courier, monospace;
-    /* Remove any display: flex; or place-items: center; here */
 }
 
 canvas {
     display: block;
-    position: fixed; /* THIS forces the canvas to stick to the top-left corner */
+    position: fixed;
     top: 0;
     left: 0;
 }
