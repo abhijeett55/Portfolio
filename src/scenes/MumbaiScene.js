@@ -1,4 +1,3 @@
-// src/scenes/MumbaiScene.js
 import * as THREE from "three";
 import { sounds } from "../utils/SoundManager";
 

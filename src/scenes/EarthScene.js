@@ -13,7 +13,7 @@ import { sounds } from "../utils/SoundManager";
 import { LOCATIONS, FOCUS_LON } from "../config/constants";
 
 import { Mumbai } from "../pages/Mumbai";
-import { KolkataPage } from "../pages/KolkataPage";
+import { Kolkata } from "../pages/Kolkata";
 import { Bhopal } from "../pages/Bhopal";
 
 export class EarthScene {
@@ -67,7 +67,7 @@ export class EarthScene {
                 if (city === "Mumbai") {
                     this.activeCityPage = new Mumbai(() => this.leaveCity());
                 } else if (city === "Kolkata") {
-                    this.activeCityPage = new KolkataPage(() => this.leaveCity());
+                    this.activeCityPage = new Kolkata(() => this.leaveCity());
                 } else if (city === "Bhopal") {
                     this.activeCityPage = new Bhopal(() => this.leaveCity());
                 }
