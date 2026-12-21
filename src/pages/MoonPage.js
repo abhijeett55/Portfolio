@@ -931,7 +931,36 @@ export class MoonPage {
       }
       this.burst = 1.0;
     };
-    this.renderer.domElement.addEventListener('click', this.onClick);
+    // Click Earth → return to the main Earth scene
+// Click elsewhere → trigger ink pulse
+    this.onClick = (e) => {
+      // Don't intercept clicks on project links
+      if (e.target.closest('a, button')) return;
+
+      const nx = e.clientX / window.innerWidth;
+      const ny = 1.0 - e.clientY / window.innerHeight;
+
+      // Match the Earth position in the GLSL shader
+      const dx =
+        (nx - 0.5) * (window.innerWidth / window.innerHeight);
+
+      const dy = ny - 0.645;
+
+      const distance = Math.hypot(dx, dy);
+
+      if (distance < 0.24) {
+        if (typeof this.onBack === 'function') {
+          this.onBack();
+        }
+        return;
+      }
+
+      this.burst = 1.0;
+    };
+
+// Listen on the entire Moon page, not just the canvas
+    this.el.addEventListener('click', this.onClick);
+    // this.renderer.domElement.addEventListener('click', this.onClick);
 
     this.animate = this.animate.bind(this);
   }
@@ -975,8 +1004,8 @@ export class MoonPage {
     if (this.el && this.onWheel) {
       this.el.removeEventListener('wheel', this.onWheel);
     }
-    if (this.renderer && this.onClick) {
-      this.renderer.domElement.removeEventListener('click', this.onClick);
+    if (this.el && this.onClick) {
+      this.el.removeEventListener('click', this.onClick);
     }
     if (this.material) this.material.dispose();
     if (this.renderer) this.renderer.dispose();
