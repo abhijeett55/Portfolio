@@ -10,7 +10,6 @@ class SoundManager {
       if (this.ctx.state === "suspended") {
         this.ctx.resume();
       }
-      // Keep listeners active instead of removing them immediately
     };
     window.addEventListener("pointerdown", unlock);
     window.addEventListener("keydown", unlock);
@@ -28,12 +27,10 @@ class SoundManager {
   play(name, { volume = 1, loop = false, fadeIn = 0 } = {}) {
     const buffer = this.buffers[name];
     
-    // If the browser suspended the audio, try to resume it
     if (this.ctx.state === "suspended") {
         this.ctx.resume();
     }
 
-    // If buffer isn't loaded yet, or context is still suspended, return false
     if (!buffer || this.ctx.state !== "running") {
         return false;
     }

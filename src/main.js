@@ -1,5 +1,5 @@
 import "./style.css";
-import { sounds } from "./utils/SoundManager";
+import { sounds } from "./config/SoundManager";
 import { IntroScene } from "./scenes/IntroScene";
 import { BootSequence } from "./components/BootSequence";
 

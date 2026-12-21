@@ -187,7 +187,6 @@ export class BhopalScene {
     }
 
     setupInteraction(onBack) {
-        // --- SAVE THE EVENT LISTENERS SO WE CAN REMOVE THEM LATER ---
         this.onPointerDown = (event) => {
             this.pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
             this.pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
@@ -343,7 +342,6 @@ export class BhopalScene {
     dispose() {
         cancelAnimationFrame(this.animateId);
         
-        // --- CRITICAL FIX: REMOVE EVENT LISTENERS ---
         window.removeEventListener('pointerdown', this.onPointerDown);
         window.removeEventListener('resize', this.onWindowResize);
 

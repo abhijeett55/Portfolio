@@ -9,7 +9,7 @@ import { Earth } from "../components/Earth";
 import { Hotspots } from "../components/Hotspots";
 import { CloudDescentScene } from "./CloudDescentScene";
 import { DiveController } from "./DiveController";
-import { sounds } from "../utils/SoundManager";
+import { sounds } from "../config/SoundManager";
 import { LOCATIONS, FOCUS_LON } from "../config/constants";
 
 import { Mumbai } from "../pages/Mumbai";

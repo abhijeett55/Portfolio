@@ -1,137 +1,709 @@
+
 /* =========================================
-   SPACESHIP HUD BOOT SCREEN (TRANSPARENT)
+   SPACESHIP HUD BOOT SCREEN
    ========================================= */
+
 .boot-sequence {
-  position: fixed; inset: 0; z-index: 9999; overflow: hidden;
-  
-  background: radial-gradient(circle at 50% 50%, transparent 20%, rgba(2, 4, 7, 0.8) 60%, #000 100%);
-  backdrop-filter: blur(4px); 
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 20%,
+      rgba(2, 4, 7, 0.8) 60%,
+      #000 100%
+    );
+
+  backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  
-  color: #bff5e8; 
+
+  color: #bff5e8;
   font-family: "Courier New", monospace;
-  transition: opacity .8s ease-out, transform .8s ease-in;
+
+  transition:
+    opacity .8s ease-out,
+    transform .8s ease-in;
 }
 
-.boot-sequence.leaving { 
-  opacity: 0; 
-  transform: scale(1.1); 
+.boot-sequence.leaving {
+  opacity: 0;
+  transform: scale(1.1);
 }
 
 .boot-sequence::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255,255,255,.035) 0 1px,
+    transparent 1px 3px
+  );
 }
 
 /* =========================================
-   SCATTERED FLOATING RINGS (DETAILED)
+   BASE FLOATING RING
    ========================================= */
-.float-ring { 
-  position: absolute; 
-  filter: drop-shadow(0 0 8px rgba(79, 227, 193, 0.4)); 
+
+.float-ring {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+
+  filter: drop-shadow(
+    0 0 8px rgba(79, 227, 193, 0.3)
+  );
 }
 
 .float-ring svg {
   position: absolute;
   inset: 0;
+
   width: 100%;
   height: 100%;
+
   fill: none;
   transform-origin: center center;
+  overflow: visible;
 }
-
-/* --- Ring 1 (Top Right) --- */
-.ring-1 { top: 12vh; right: 10vw; width: 280px; height: 280px; }
-.ring-1 svg { stroke: #4fe3c1; }
-.ring-1 .spin-fast { animation: spin 15s linear infinite; }
-.ring-1 .spin-slow { animation: spin 30s linear infinite reverse; }
-.ring-1 .spin-reverse-slow { animation: spin 45s linear infinite; }
-.ring-1 .pulse-slow { animation: pulse-ring 3s ease-in-out infinite; stroke: #cfeee6; }
-
-/* --- Ring 2 (Bottom Right) --- */
-.ring-2 { bottom: 12vh; right: 25vw; width: 220px; height: 220px; }
-.ring-2 svg { stroke: #ff6a3d; filter: drop-shadow(0 0 10px rgba(255, 106, 61, 0.6)); }
-.ring-2 .spin-fast { animation: spin 8s linear infinite reverse; }
-.ring-2 .spin-slow { animation: spin 25s linear infinite; }
-.ring-2 .spin-reverse-fast { animation: spin 12s linear infinite; stroke: #cfeee6; }
-.ring-2 circle[fill] { fill: #ff6a3d; }
-
-/* --- Ring 3 (Top Left) --- */
-.ring-3 { top: 15vh; left: 15vw; width: 160px; height: 160px; }
-.ring-3 svg { stroke: #cfeee6; }
-.ring-3 .spin-slow { animation: spin 20s linear infinite; stroke: #4fe3c1; }
-.ring-3 .spin-reverse-fast { animation: spin 10s linear infinite reverse; }
-.ring-3 .pulse-fast { animation: pulse-ring 1.5s ease-in-out infinite; stroke: #ff6a3d; }
 
 /* =========================================
-   CENTER READOUT (UPPER CENTER)
+   RING 1 — TOP RIGHT
+   Turquoise orbital scanner
    ========================================= */
-.hud-readout {
-  position: absolute; 
-  top: 3vh; 
-  left: 50%;
-  transform: translateX(-50%); 
-  display: flex; 
-  flex-direction: column;
-  align-items: center; 
-  justify-content: center; 
-  text-align: center;
-  font-size: clamp(30px, 5vh, 60px); 
-  letter-spacing: .15em; 
-  text-shadow: 0 0 20px rgba(79, 227, 193, 0.8); 
-  z-index: 10;
+
+.ring-1 {
+  top: 7vh;
+  right: 8vw;
+
+  width: 250px;
+  height: 250px;
 }
 
-.hud-readout small { 
-  font-size: .35em; 
-  color: #4fe3c1; 
-  letter-spacing: .3em; 
+.ring-1 svg {
+  stroke: #4fe3c1;
+}
+
+.ring-1 .spin-fast {
+  animation: spin 15s linear infinite;
+}
+
+.ring-1 .spin-slow {
+  animation: spin 30s linear infinite reverse;
+}
+
+.ring-1 .spin-reverse-slow {
+  animation: spin 45s linear infinite;
+}
+
+.ring-1 .pulse-slow {
+  animation: pulse-ring 3s ease-in-out infinite;
+  stroke: #cfeee6;
+}
+
+/* =========================================
+   RING 2 — LOWER RIGHT
+   Orange circular radar
+   ========================================= */
+
+.ring-2 {
+  bottom: 10vh;
+  right: 27vw;
+
+  width: 210px;
+  height: 210px;
+}
+
+.ring-2 svg {
+  stroke: #ff6a3d;
+
+  filter: drop-shadow(
+    0 0 8px rgba(255, 106, 61, 0.5)
+  );
+}
+
+.ring-2 .spin-fast {
+  animation: spin 8s linear infinite reverse;
+}
+
+.ring-2 .spin-slow {
+  animation: spin 25s linear infinite;
+}
+
+.ring-2 .spin-reverse-fast {
+  animation: spin 12s linear infinite;
+  stroke: #cfeee6;
+}
+
+.ring-2 circle[fill] {
+  fill: #ff6a3d;
+}
+
+/* =========================================
+   RING 3 — TOP LEFT
+   Compact geometric scanner
+   ========================================= */
+
+.ring-3 {
+  top: 7vh;
+  left: 12vw;
+
+  width: 165px;
+  height: 165px;
+}
+
+.ring-3 svg {
+  stroke: #cfeee6;
+}
+
+.ring-3 .spin-slow {
+  animation: spin 20s linear infinite;
+  stroke: #4fe3c1;
+}
+
+.ring-3 .spin-reverse-fast {
+  animation: spin 10s linear infinite reverse;
+}
+
+.ring-3 .pulse-fast {
+  animation: pulse-ring 1.5s ease-in-out infinite;
+  stroke: #ff6a3d;
+}
+
+/* =========================================
+   RING 4 — MIDDLE RIGHT
+   Blue/orange hexagonal navigation system
+   ========================================= */
+
+.ring-4 {
+  top: 39vh;
+  right: 7vw;
+
+  width: 175px;
+  height: 175px;
+
+  opacity: 0.85;
+
+  animation: float-ring-4 7s ease-in-out infinite;
+}
+
+.ring-4 .spin-reverse-slow {
+  animation: spin 32s linear infinite;
+}
+
+.ring-4 .spin-fast {
+  animation: spin 12s linear infinite reverse;
+}
+
+/* =========================================
+   RING 5 — BOTTOM CENTER
+   Dual orbital radar
+   ========================================= */
+
+.ring-5 {
+  bottom: 5vh;
+  left: 47vw;
+
+  width: 190px;
+  height: 190px;
+
+  opacity: 0.8;
+
+  animation: float-ring-5 9s ease-in-out infinite;
+}
+
+.ring-5 .spin-slow {
+  animation: spin 28s linear infinite;
+}
+
+.ring-5 .spin-reverse-fast {
+  animation: spin 11s linear infinite reverse;
+}
+
+.ring-5 .pulse-slow {
+  animation: pulse-ring 3s ease-in-out infinite;
+}
+
+/* =========================================
+   RING 6 — MIDDLE LEFT
+   Diamond reactor
+   ========================================= */
+
+.ring-6 {
+  top: 43vh;
+  left: 53vw;
+
+  width: 145px;
+  height: 145px;
+
+  opacity: 0.85;
+
+  animation: float-ring-6 6s ease-in-out infinite;
+}
+
+.ring-6 .spin-fast {
+  animation: spin 14s linear infinite;
+}
+
+.ring-6 .spin-reverse-slow {
+  animation: spin 35s linear infinite reverse;
+}
+
+.ring-6 .pulse-fast {
+  animation: pulse-ring 1.8s ease-in-out infinite;
+}
+
+/* =========================================
+   BLUE / ORANGE HOLOGRAPHIC PALETTE
+   ========================================= */
+
+.boot-sequence .blue-stroke {
+  fill: none;
+  stroke: #38bdf8;
+
+  filter: drop-shadow(
+    0 0 5px #0ea5e9
+  );
+}
+
+.boot-sequence .orange-stroke {
+  fill: none;
+  stroke: #ff7139;
+
+  filter: drop-shadow(
+    0 0 5px #ff6a3d
+  );
+}
+
+.boot-sequence .blue-fill {
+  fill: #38bdf8;
+
+  filter: drop-shadow(
+    0 0 8px #0ea5e9
+  );
+}
+
+.boot-sequence .orange-fill {
+  fill: #ff7139;
+
+  filter: drop-shadow(
+    0 0 8px #ff6a3d
+  );
+}
+
+/* =========================================
+   GLOBAL ANIMATIONS
+   ========================================= */
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-ring {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+@keyframes float-ring-4 {
+  0%, 100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -12px;
+  }
+}
+
+@keyframes float-ring-5 {
+  0%, 100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 12px;
+  }
+}
+
+@keyframes float-ring-6 {
+  0%, 100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes blink {
+  0%, 100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: .3;
+  }
+}
+
+/* =========================================
+   CENTER DISTANCE READOUT
+   ========================================= */
+
+.hud-readout {
+  position: absolute;
+
+  top: 3vh;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+
+  font-size: clamp(30px, 5vh, 60px);
+  letter-spacing: .15em;
+
+  text-shadow:
+    0 0 20px rgba(79, 227, 193, 0.8);
+
+  z-index: 10;
+  pointer-events: none;
+}
+
+.hud-readout small {
+  font-size: .35em;
+
+  color: #4fe3c1;
+  letter-spacing: .3em;
+
   margin-top: 5px;
 }
 
 /* =========================================
-   LOG PANEL, LABELS, CORNERS
+   BOOT LOG PANEL
    ========================================= */
+
 .hud-log {
-  position: absolute; left: 6vw; top: 55%; transform: translateY(-50%);
-  width: min(40vw, 500px); min-height: 200px; padding: 20px;
-  border: 1px solid #4fe3c180; 
-  background: rgba(5, 25, 30, 0.4); 
+  position: absolute;
+
+  left: 6vw;
+  top: 55%;
+
+  transform: translateY(-50%);
+
+  width: min(40vw, 500px);
+  min-height: 200px;
+
+  padding: 20px;
+
+  border: 1px solid #4fe3c180;
+
+  background: rgba(5, 25, 30, 0.4);
+
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+
+  clip-path: polygon(
+    0 0,
+    calc(100% - 18px) 0,
+    100% 18px,
+    100% 100%,
+    18px 100%,
+    0 calc(100% - 18px)
+  );
+
+  z-index: 5;
 }
 
 .hud-log p {
-  margin: 10px 0; 
-  font-size: clamp(14px, 2vh, 18px); 
-  text-shadow: 0 0 8px rgba(79,227,193,.6);
+  margin: 10px 0;
+
+  font-size: clamp(14px, 2vh, 18px);
+
+  text-shadow:
+    0 0 8px rgba(79, 227, 193, .6);
+
   animation: fadeIn .3s forwards;
 }
 
-.hud-label { position: absolute; font-size: 14px; letter-spacing: .25em; color: #4fe3c1; }
-.hud-label-tl { top: 3vh; left: 4vw; }
-.hud-label-tr { top: 3vh; right: 4vw; }
+/* =========================================
+   HUD LABELS
+   ========================================= */
 
-.hud-corner { position: absolute; width: 36px; height: 36px; border: 2px solid #cfeee6; }
-.hud-corner.tl { top: 2vh; left: 2vw; border-right: 0; border-bottom: 0; }
-.hud-corner.tr { top: 2vh; right: 2vw; border-left: 0; border-bottom: 0; }
-.hud-corner.bl { bottom: 2vh; left: 2vw; border-right: 0; border-top: 0; }
-.hud-corner.br { bottom: 2vh; right: 2vw; border-left: 0; border-top: 0; }
+.hud-label {
+  position: absolute;
 
-.hud-prompt {
-  position: absolute; bottom: 4vh; width: 100%; text-align: center;
-  letter-spacing: .3em; font-weight: bold; color: #fff; opacity: 0;
-  font-size: 1.2rem;
-  text-shadow: 0 0 10px #fff, 0 0 20px #4fe3c1;
+  font-size: 14px;
+  letter-spacing: .25em;
+
+  color: #4fe3c1;
+
+  z-index: 10;
 }
 
-.hud-prompt.show { animation: fadeIn .4s forwards, blink 1.2s step-end .4s infinite; }
+.hud-label-tl {
+  top: 3vh;
+  left: 4vw;
+}
+
+.hud-label-tr {
+  top: 3vh;
+  right: 4vw;
+}
 
 /* =========================================
-   KEYFRAMES
+   HUD CORNER MARKERS
    ========================================= */
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes pulse-ring { 0%, 100% { transform: scale(1); opacity: 0.6; } 50% { transform: scale(1.05); opacity: 1; } }
-@keyframes fadeIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
-@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+
+.hud-corner {
+  position: absolute;
+
+  width: 36px;
+  height: 36px;
+
+  border: 2px solid #cfeee6;
+
+  z-index: 10;
+}
+
+.hud-corner.tl {
+  top: 2vh;
+  left: 2vw;
+
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.hud-corner.tr {
+  top: 2vh;
+  right: 2vw;
+
+  border-left: 0;
+  border-bottom: 0;
+}
+
+.hud-corner.bl {
+  bottom: 2vh;
+  left: 2vw;
+
+  border-right: 0;
+  border-top: 0;
+}
+
+.hud-corner.br {
+  bottom: 2vh;
+  right: 2vw;
+
+  border-left: 0;
+  border-top: 0;
+}
+
+/* =========================================
+   ARRIVAL PROMPT
+   ========================================= */
+
+.hud-prompt {
+  position: absolute;
+
+  bottom: 4vh;
+  width: 100%;
+
+  text-align: center;
+
+  letter-spacing: .3em;
+  font-weight: bold;
+
+  color: #fff;
+  opacity: 0;
+
+  font-size: 1.2rem;
+
+  text-shadow:
+    0 0 10px #fff,
+    0 0 20px #4fe3c1;
+
+  z-index: 10;
+}
+
+.hud-prompt.show {
+  animation:
+    fadeIn .4s forwards,
+    blink 1.2s step-end .4s infinite;
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+   ========================================= */
+
+@media (max-width: 768px) {
+
+  .ring-1 {
+    top: 9vh;
+    right: 3vw;
+
+    width: 120px;
+    height: 120px;
+  }
+
+  .ring-2 {
+    bottom: 13vh;
+    right: 4vw;
+
+    width: 105px;
+    height: 105px;
+  }
+
+  .ring-3 {
+    top: 12vh;
+    left: 3vw;
+
+    width: 95px;
+    height: 95px;
+  }
+
+  .ring-4 {
+    top: 40vh;
+    right: 3vw;
+
+    width: 90px;
+    height: 90px;
+  }
+
+  .ring-5 {
+    bottom: 5vh;
+    left: 38vw;
+
+    width: 105px;
+    height: 105px;
+  }
+
+  .ring-6 {
+    top: 43vh;
+    left: 5vw;
+
+    width: 85px;
+    height: 85px;
+  }
+
+  .hud-readout {
+    top: 4vh;
+    font-size: clamp(22px, 5vh, 36px);
+  }
+
+  .hud-log {
+    left: 5vw;
+    top: 52%;
+
+    width: 70vw;
+    min-height: 150px;
+
+    padding: 12px;
+  }
+
+  .hud-log p {
+    font-size: 12px;
+    margin: 8px 0;
+  }
+
+  .hud-label {
+    font-size: 9px;
+  }
+
+  .hud-corner {
+    width: 22px;
+    height: 22px;
+  }
+
+  .hud-prompt {
+    font-size: .9rem;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE SCREENS
+   ========================================= */
+
+@media (max-width: 420px) {
+
+  .ring-1 {
+    width: 95px;
+    height: 95px;
+  }
+
+  .ring-2 {
+    width: 85px;
+    height: 85px;
+  }
+
+  .ring-3 {
+    width: 75px;
+    height: 75px;
+  }
+
+  .ring-4 {
+    width: 70px;
+    height: 70px;
+  }
+
+  .ring-5 {
+    width: 85px;
+    height: 85px;
+  }
+
+  .ring-6 {
+    width: 65px;
+    height: 65px;
+  }
+
+  .hud-log {
+    width: 76vw;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .float-ring,
+  .float-ring svg,
+  .hud-log p,
+  .hud-prompt {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

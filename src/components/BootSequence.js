@@ -1,5 +1,5 @@
 import './BootSequence.css';
-import { sounds } from '../utils/SoundManager';
+import { sounds } from '../config/SoundManager';
 
 export class BootSequence {
   constructor(onComplete) {
@@ -56,6 +56,77 @@ export class BootSequence {
           <circle cx="100" cy="100" r="8"/>
         </svg>
       </div>
+
+
+      <!-- RING 4: Hexagonal blue navigation system -->
+      <div class="float-ring ring-4">
+        <svg viewBox="0 0 200 200" class="spin-reverse-slow">
+          <polygon points="100,8 180,54 180,146 100,192 20,146 20,54"
+            class="blue-stroke" stroke-width="1.5"
+            stroke-dasharray="12 8"/>
+        </svg>
+        <svg viewBox="0 0 200 200" class="spin-fast">
+          <polygon points="100,30 160,65 160,135 100,170 40,135 40,65"
+            class="orange-stroke" stroke-width="2"
+            stroke-dasharray="20 10"/>
+        </svg>
+        <svg viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="52"
+            class="blue-stroke" stroke-width="1"/>
+          <path d="M100 15V45 M100 155V185 M15 100H45 M155 100H185"
+            class="orange-stroke" stroke-width="3"/>
+          <circle cx="100" cy="100" r="12"
+            class="orange-fill"/>
+        </svg>
+      </div>
+
+      <!-- RING 5: Orbital radar with blue and orange arcs -->
+      <div class="float-ring ring-5">
+        <svg viewBox="0 0 200 200" class="spin-slow">
+          <circle cx="100" cy="100" r="92"
+            class="blue-stroke" stroke-width="2"
+            stroke-dasharray="100 15 25 15"/>
+        </svg>
+        <svg viewBox="0 0 200 200" class="spin-reverse-fast">
+          <circle cx="100" cy="100" r="75"
+            class="orange-stroke" stroke-width="3"
+            stroke-dasharray="45 20 10 20"/>
+        </svg>
+        <svg viewBox="0 0 200 200" class="pulse-slow">
+          <ellipse cx="100" cy="100" rx="55" ry="28"
+            transform="rotate(45 100 100)"
+            class="blue-stroke" stroke-width="1.5"/>
+          <ellipse cx="100" cy="100" rx="55" ry="28"
+            transform="rotate(-45 100 100)"
+            class="orange-stroke" stroke-width="1.5"/>
+          <circle cx="100" cy="100" r="7"
+            class="blue-fill"/>
+        </svg>
+      </div>
+
+      <!-- RING 6: Futuristic diamond reactor -->
+      <div class="float-ring ring-6">
+        <svg viewBox="0 0 200 200" class="spin-fast">
+          <rect x="35" y="35" width="130" height="130"
+            transform="rotate(45 100 100)"
+            class="orange-stroke" stroke-width="2"
+            stroke-dasharray="30 12"/>
+        </svg>
+        <svg viewBox="0 0 200 200" class="spin-reverse-slow">
+          <polygon points="100,12 188,100 100,188 12,100"
+            class="blue-stroke" stroke-width="2"
+            stroke-dasharray="4 8"/>
+        </svg>
+        <svg viewBox="0 0 200 200" class="pulse-fast">
+          <path d="M100 45 L155 100 L100 155 L45 100 Z"
+            class="orange-stroke" stroke-width="2"/>
+          <path d="M100 65 L135 100 L100 135 L65 100 Z"
+            class="blue-stroke" stroke-width="2"/>
+          <circle cx="100" cy="100" r="9"
+            class="orange-fill"/>
+        </svg>
+      </div>
+
 
       <div class="hud-readout"><span id="hud-dist">384,400</span><small>KM TO TARGET</small></div>
 

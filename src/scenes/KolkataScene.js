@@ -1,16 +1,16 @@
 import * as THREE from "three";
 import { EDUCATION } from "../config/education";
+import SKY_VERT from "../shaders/kolkata/kolkata-sky.vert.glsl?raw";
+import SKY_FRAG from "../shaders/kolkata/kolkata-sky.frag.glsl?raw";
+import WATER_VERT from "../shaders/kolkata/kolkata-water.vert.glsl?raw";
+import WATER_FRAG from "../shaders/kolkata/kolkata-water.frag.glsl?raw";
 
-/* -------------------------------------------------------------------------- */
-/*                             BRIDGE / SLIDE CONFIG                          */
-/* -------------------------------------------------------------------------- */
 
 const BRIDGE_Z = -34;
 const DECK_Y = 7.6;
 const BRIDGE_START = -58;
 const BRIDGE_END = 58;
 
-// 4 camera stations, left → right along the bridge
 const SLIDES = [
   { camX: -50, lookX: -42 },
   { camX: -17, lookX: -10 },
@@ -18,195 +18,7 @@ const SLIDES = [
   { camX: 50, lookX: 57 },
 ];
 
-// marker (3D sprite) x positions on the bridge, left → right
 const MARKER_X = [-46, -13, 21, 54];
-
-/* -------------------------------------------------------------------------- */
-/*                                GLSL SHADERS                                */
-/* -------------------------------------------------------------------------- */
-
-const SKY_VERT = /* glsl */ `
-  varying vec3 vWorldDir;
-  void main() {
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    vWorldDir = normalize(wp.xyz - cameraPosition);
-    gl_Position = projectionMatrix * viewMatrix * wp;
-  }
-`;
-
-const SKY_FRAG = /* glsl */ `
-  precision highp float;
-  varying vec3 vWorldDir;
-  uniform float uTime;
-
-  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-
-  float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(
-      mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-      u.y
-    );
-  }
-
-  float fbm(vec2 p) {
-    float v = 0.0;
-    float a = 0.5;
-    mat2 r = mat2(0.8, 0.6, -0.6, 0.8);
-    for (int i = 0; i < 4; i++) {
-      v += a * noise(p);
-      p = r * p * 2.02 + vec2(11.3, 7.1);
-      a *= 0.5;
-    }
-    return v;
-  }
-
-  void main() {
-    vec3 dir = normalize(vWorldDir);
-    float h = dir.y;
-
-    vec3 colTop = vec3(0.13, 0.10, 0.16);
-    vec3 colMid = vec3(0.26, 0.21, 0.27);
-    vec3 colHor = vec3(0.40, 0.32, 0.36);
-    vec3 colWarm = vec3(0.62, 0.44, 0.34);
-
-    vec3 col = mix(colHor, colMid, smoothstep(0.0, 0.30, max(h, 0.0)));
-    col = mix(col, colTop, smoothstep(0.28, 0.85, max(h, 0.0)));
-
-    float glow = exp(-pow((h - 0.015) * 10.0, 2.0)) * exp(-pow(dir.x * 1.1, 2.0));
-    col = mix(col, colWarm, glow * 0.55);
-
-    if (h > 0.005) {
-      vec2 uv = dir.xz / (h + 0.22);
-      float drift = uTime * 0.004;
-      float c1 = fbm(uv * vec2(0.6, 1.3) + vec2(drift, 0.0));
-      float c2 = fbm(uv * vec2(1.7, 2.9) + vec2(-drift * 0.5, 3.3));
-      float cloud = smoothstep(0.38, 0.82, c1 * 0.62 + c2 * 0.38);
-      cloud *= smoothstep(0.005, 0.12, h) * (1.0 - smoothstep(0.55, 0.92, h));
-      vec3 cloudDark = vec3(0.12, 0.09, 0.15);
-      vec3 cloudLit = vec3(0.36, 0.28, 0.33);
-      float lit = 1.0 - smoothstep(0.0, 0.32, h);
-      col = mix(col, mix(cloudDark, cloudLit, lit * 0.8), cloud * 0.72);
-    }
-
-    col = mix(col, colHor, exp(-abs(h) * 14.0) * 0.5);
-
-    gl_FragColor = vec4(col, 1.0);
-  }
-`;
-
-const WATER_VERT = /* glsl */ `
-  uniform mat4 uReflectionMatrix;
-  varying vec3 vWorldPos;
-  varying vec4 vReflectionCoord;
-
-  void main() {
-    vec4 worldPos = modelMatrix * vec4(position, 1.0);
-    vWorldPos = worldPos.xyz;
-    vReflectionCoord = uReflectionMatrix * worldPos;
-    gl_Position = projectionMatrix * viewMatrix * worldPos;
-  }
-`;
-
-const WATER_FRAG = /* glsl */ `
-  precision highp float;
-
-  uniform sampler2D uReflectionTex;
-  uniform float uTime;
-  uniform vec3 uCameraPos;
-  uniform vec3 uFogColor;
-
-  varying vec3 vWorldPos;
-  varying vec4 vReflectionCoord;
-
-  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
-
-  float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(
-      mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
-      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-      u.y
-    );
-  }
-
-  vec3 computeNormal(vec2 xz, float dist) {
-    float t = uTime * 0.6;
-
-    vec2 p1 = vec2(xz.x * 0.35, xz.y * 1.6) + vec2(t * 0.10, t * 0.22);
-    vec2 p2 = vec2(xz.x * 1.1, xz.y * 3.8) + vec2(-t * 0.16, t * 0.30);
-
-    float h1 = noise(p1);
-    float h2 = noise(p2);
-
-    float eps = 0.18;
-    float h1x = noise(p1 + vec2(eps, 0.0));
-    float h1z = noise(p1 + vec2(0.0, eps));
-    float h2x = noise(p2 + vec2(eps, 0.0));
-    float h2z = noise(p2 + vec2(0.0, eps));
-
-    float fade = 1.0 / (1.0 + dist * 0.03);
-
-    float dx = (h1x - h1) * 0.5 + (h2x - h2) * 0.4 * fade;
-    float dz = (h1z - h1) * 0.9 + (h2z - h2) * 0.5 * fade;
-
-    dz += cos(xz.y * 0.5 - uTime * 0.8 + xz.x * 0.1) * 0.03;
-
-    float strength = mix(0.5, 0.18, clamp(dist / 90.0, 0.0, 1.0));
-    return normalize(vec3(-dx * strength, 1.0, -dz * strength * 1.6));
-  }
-
-  void main() {
-    vec3 V = normalize(uCameraPos - vWorldPos);
-    float dist = length(uCameraPos - vWorldPos);
-    vec3 N = computeNormal(vWorldPos.xz, dist);
-
-    vec2 ndc = vReflectionCoord.xy / vReflectionCoord.w;
-    vec2 baseUV = ndc * 0.5 + 0.5;
-
-    float att = 1.0 / (1.0 + dist * 0.03);
-    vec2 distort = vec2(N.x * 0.10, N.z * 0.26) * att;
-
-    vec3 refl = vec3(0.0);
-    float wsum = 0.0;
-    const int TAPS = 12;
-    for (int i = 0; i < TAPS; i++) {
-      float fi = float(i) / float(TAPS - 1);
-      float off = (fi - 0.5) * 0.5 * att;
-      float jitterX = (noise(vec2(vWorldPos.x * 0.55 + fi * 17.0, vWorldPos.z * 0.5 + uTime * 0.9)) - 0.5) * 0.05 * att;
-      vec2 suv = clamp(baseUV + distort + vec2(jitterX, off), vec2(0.002), vec2(0.998));
-      float w = exp(-pow((fi - 0.5) * 2.4, 2.0));
-      refl += texture2D(uReflectionTex, suv).rgb * w;
-      wsum += w;
-    }
-    refl /= wsum;
-
-    float warmLum = max(refl.r - refl.b * 0.4, 0.0);
-    refl += vec3(1.0, 0.55, 0.18) * warmLum * 0.25 * att;
-
-    float fres = pow(1.0 - max(dot(V, N), 0.0), 3.2);
-    fres = mix(0.35, 0.96, fres);
-
-    vec3 deepWater = vec3(0.016, 0.015, 0.022);
-    vec3 col = mix(deepWater, refl, fres);
-
-    float shim = 0.85 + 0.3 * noise(vec2(vWorldPos.x * 1.2, vWorldPos.z * 2.4 - uTime * 1.2));
-    col *= mix(1.0, shim, 0.5 * fres);
-
-    col = mix(col, uFogColor, smoothstep(120.0, 320.0, dist) * 0.8);
-
-    gl_FragColor = vec4(col, 1.0);
-  }
-`;
-
-/* -------------------------------------------------------------------------- */
-/*                            PROCEDURAL HELPERS                              */
-/* -------------------------------------------------------------------------- */
 
 function mulberry32(a) {
   return function () {
@@ -269,9 +81,6 @@ function buildBeamsGeometry(segments) {
   return geo;
 }
 
-/* -------------------------------------------------------------------------- */
-/*                              KOLKATA SCENE                                 */
-/* -------------------------------------------------------------------------- */
 
 export class KolkataScene {
   constructor(parentElement, onBack) {
@@ -294,7 +103,7 @@ export class KolkataScene {
 
     this.slideIndex = 0;
     this.hoverIndex = -1;
-    this.cardOpen = false; // card hidden until a marker is clicked
+    this.cardOpen = false;
 
     this.camX = SLIDES[0].camX;
     this.camLookX = SLIDES[0].lookX;

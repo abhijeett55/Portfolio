@@ -1,4 +1,4 @@
-import { sounds } from "../utils/SoundManager";
+import { sounds } from "../config/SoundManager";
 
 export class Caption {
     constructor() {

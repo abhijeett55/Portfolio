@@ -27,9 +27,8 @@ export class CloudDescentScene {
     this.renderer.getDrawingBufferSize(this.material.uniforms.uRes.value);
   }
 
-  // t = 0..1 progress of the dive
+
   render(t) {
-    // fade in over the first 25%, fade out over the last 20%
     const opacity =
       THREE.MathUtils.smoothstep(t, 0.0, 0.25) *
       (1 - THREE.MathUtils.smoothstep(t, 0.8, 1.0));

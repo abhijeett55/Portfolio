@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { CSS2DObject } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import { EARTH_RADIUS, LOCATIONS } from "../config/constants";
-import { latLonToVector3 } from "../utils/geo";
+import { latLonToVector3 } from "../config/geo";
 
 const TEAL = 0x4fe3c1;
 const WHITE = 0xcfeee6;

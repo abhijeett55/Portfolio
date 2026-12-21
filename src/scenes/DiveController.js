@@ -29,7 +29,6 @@ export class DiveController {
         };
     }
 
-    // returns progress 0..1
     update() {
         const d = this.state;
         const t = Math.min((performance.now() - d.start) / (DIVE_DURATION * 1000), 1);
