@@ -1,0 +1,185 @@
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap');
+
+.moon-page {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #02030a;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  user-select: none;
+}
+
+.moon-page.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.moon-page-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.moon-page-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.moon-page-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 45%, rgba(0, 0, 0, 0.62) 100%);
+}
+
+/* UFO back button — light silhouette so it reads on dark space */
+.moon-ufo-back {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  z-index: 120;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #f5e6cf;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 0 10px rgba(255, 200, 130, 0.55));
+}
+
+.moon-ufo-back svg {
+  width: 44px;
+  height: auto;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.moon-ufo-back:hover {
+  transform: translateY(-2px) scale(1.08);
+}
+
+.moon-ufo-back:hover svg {
+  transform: translateY(-1px) rotate(-6deg);
+}
+
+.moon-ufo-back:active {
+  transform: translateY(0) scale(0.95);
+}
+
+/* HUD text bottom-left */
+.moon-page-hud {
+  position: absolute;
+  left: 32px;
+  bottom: 40px;
+  z-index: 5;
+  pointer-events: none;
+  color: #e8eef7;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.9s ease 0.25s, transform 0.9s ease 0.25s;
+}
+
+.moon-page.show .moon-page-hud {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.moon-page-kicker {
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  color: rgba(180, 200, 230, 0.75);
+  margin-bottom: 8px;
+}
+
+.moon-page-title {
+  margin: 0 0 6px;
+  font-size: 42px;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: #f2f6fc;
+}
+
+.moon-page-sub {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(200, 215, 235, 0.72);
+}
+
+/* Facts grid bottom-right */
+.moon-page-facts {
+  position: absolute;
+  right: 32px;
+  bottom: 40px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(120px, 1fr));
+  gap: 10px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.9s ease 0.4s, transform 0.9s ease 0.4s;
+}
+
+.moon-page.show .moon-page-facts {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.moon-fact {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(10, 14, 24, 0.55);
+  border: 1px solid rgba(160, 190, 230, 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.moon-fact span {
+  display: block;
+  font-family: 'Courier Prime', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  color: rgba(170, 195, 225, 0.65);
+  margin-bottom: 4px;
+}
+
+.moon-fact strong {
+  font-size: 15px;
+  font-weight: 650;
+  color: #eaf2fb;
+}
+
+@media (max-width: 768px) {
+  .moon-ufo-back {
+    top: 14px;
+    left: 14px;
+  }
+  .moon-ufo-back svg {
+    width: 36px;
+  }
+  .moon-page-hud {
+    left: 16px;
+    bottom: 20px;
+  }
+  .moon-page-title {
+    font-size: 28px;
+  }
+  .moon-page-facts {
+    display: none;
+  }
+}
