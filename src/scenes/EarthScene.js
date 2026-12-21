@@ -15,6 +15,7 @@ import { LOCATIONS, FOCUS_LON } from "../config/constants";
 import { Mumbai } from "../pages/Mumbai";
 import { Kolkata } from "../pages/Kolkata";
 import { Bhopal } from "../pages/Bhopal";
+import { createMoon } from "../components/Moon";
 
 export class EarthScene {
 
@@ -32,12 +33,21 @@ export class EarthScene {
         this.loading = new LoadingScreen();
         this.cloudDive = new CloudDescentScene(this.renderer);
 
+
+
+
         this.scene = new THREE.Scene();
         this.scene.background = new THREE.Color(0x000000);
         this.stars = createStars();
         this.scene.add(this.stars);
 
         const sunDirection = new THREE.Vector3(4.0, 1.5, 4.0).normalize();
+        this.moon = createMoon({
+            sunDirection,
+            position: new THREE.Vector3(-1.90, 0.95, 0.45),
+            radius: 0.42,
+        });
+        this.scene.add(this.moon);
         const textures = loadEarthTextures(this.loading, this.renderer);
         this.earth = new Earth(textures, sunDirection, this.camera.position);
         this.earth.group.rotation.y = THREE.MathUtils.degToRad(-20);
@@ -188,6 +198,8 @@ export class EarthScene {
         this.camera.lookAt(0, 0, 0);
 
         this.earth.update(elapsed);
+        this.moon.rotation.y = elapsed * 0.05;
+        this.moon.userData.update(this.camera.position);
         this.hotspots.update(elapsed);
 
         this.renderer.render(this.scene, this.camera);
@@ -217,6 +229,7 @@ export class EarthScene {
 
         this.hotspots.dispose();
         this.earth.dispose();
+        if (this.moon) this.moon.userData.dispose();
         this.cloudDive.dispose();
         if (this.activeCityPage) {
             this.activeCityPage.dispose();
