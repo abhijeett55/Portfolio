@@ -1,8 +1,10 @@
 import './MoonPage.css';
 import * as THREE from 'three';
-import { APPS } from "../config/panel";
+import { Caption } from "../components/Caption";
+import { APPS, SKILLS, EDUCATION} from "../config/panel";
 import MANGA_VERT from "../shaders/manga/manga.vert.glsl?raw";
 import MANGA_FRAG from "../shaders/manga/manga.frag.glsl?raw";
+
 
 export class MoonPage {
   constructor(onBack) {
@@ -15,6 +17,8 @@ export class MoonPage {
       <div class="moon-scroll" id="moon-scroll">
         <section class="moon-panel moon-panel-hero" data-panel="0">
           <div class="moon-panel-hint">SCROLL ↓ FOR APPS</div>
+          <div class="moon-panel-hint-left" id="moon-hint-left">← SKILLS</div>
+          <div class="moon-panel-hint-right" id="moon-hint-right">EDUCATION →</div>
         </section>
       </div>
     `;
@@ -25,8 +29,9 @@ export class MoonPage {
     this.hero = this.el.querySelector('.moon-panel-hero');
     this.canvasWrap = this.el.querySelector('.moon-page-canvas');
     this.hint = this.el.querySelector('.moon-panel-hint');
+    this.hintLeft = this.el.querySelector('#moon-hint-left');
+    this.hintRight = this.el.querySelector('#moon-hint-right');
 
-    // Fixed page + fixed GLSL background behind the scrolling panels
     Object.assign(this.el.style, {
       position: 'fixed',
       inset: '0',
@@ -85,12 +90,79 @@ export class MoonPage {
       this.hint.addEventListener('click', () => this.scrollToPanel(1));
     }
 
+    if (this.hintLeft) {
+      Object.assign(this.hintLeft.style, {
+        position: 'absolute',
+        left: '22px',
+        top: '50%',
+        transform: 'translateY(-50%)',
+        zIndex: '5',
+        padding: '14px 8px',
+        background: 'rgba(4,4,6,0.78)',
+        border: '1.5px solid rgba(242,239,230,0.65)',
+        color: '#f2efe6',
+        fontFamily: 'monospace',
+        fontSize: '10.5px',
+        fontWeight: '700',
+        letterSpacing: '0.22em',
+        whiteSpace: 'nowrap',
+        cursor: 'pointer',
+        pointerEvents: 'auto',
+        writingMode: 'vertical-rl',
+        boxShadow: '3px 3px 0 rgba(0,0,0,0.85)',
+      });
+      this.hintLeft.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.openSide('skills');
+      });
+    }
+
+    if (this.hintRight) {
+      Object.assign(this.hintRight.style, {
+        position: 'absolute',
+        right: '22px',
+        top: '50%',
+        transform: 'translateY(-50%)',
+        zIndex: '5',
+        padding: '14px 8px',
+        background: 'rgba(4,4,6,0.78)',
+        border: '1.5px solid rgba(242,239,230,0.65)',
+        color: '#f2efe6',
+        fontFamily: 'monospace',
+        fontSize: '10.5px',
+        fontWeight: '700',
+        letterSpacing: '0.22em',
+        whiteSpace: 'nowrap',
+        cursor: 'pointer',
+        pointerEvents: 'auto',
+        writingMode: 'vertical-rl',
+        boxShadow: '-3px 3px 0 rgba(0,0,0,0.85)',
+      });
+      this.hintRight.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.openSide('education');
+      });
+    }
+
     this.initThree();
     this.buildAppPanels();
+    this.buildSidePanels();
+    this.caption = new Caption();
+    if (this.caption && this.caption.el) {
+      this.caption.el.style.zIndex = "1300";
+      this.caption.el.style.pointerEvents = "none";
+    }
 
-    // Keyboard + wheel fallbacks while page is open
     this.onKeyDown = (e) => {
       if (!this.running || !this.scroll) return;
+      if (e.key === 'Escape') {
+        if (this.skillsPanel?.classList.contains('is-open') ||
+            this.eduPanel?.classList.contains('is-open')) {
+          e.stopImmediatePropagation();
+          this.closeSides();
+          return;
+        }
+      }
       const h = this.scroll.clientHeight || window.innerHeight;
       if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         this.scroll.scrollBy({ top: h * 0.9, behavior: 'smooth' });
@@ -100,10 +172,12 @@ export class MoonPage {
         e.preventDefault();
       }
     };
-    window.addEventListener('keydown', this.onKeyDown);
+    window.addEventListener('keydown', this.onKeyDown, true);
 
     this.onWheel = (e) => {
       if (!this.running || !this.scroll) return;
+      if (this.skillsPanel?.classList.contains('is-open') ||
+          this.eduPanel?.classList.contains('is-open')) return;
       const before = this.scroll.scrollTop;
       requestAnimationFrame(() => {
         if (this.scroll.scrollTop === before && Math.abs(e.deltaY) > 0) {
@@ -212,6 +286,98 @@ export class MoonPage {
     });
   }
 
+  buildSidePanels() {
+    const skillsHtml = SKILLS.map((g) => `
+      <div class="moon-skill-group">
+        <div class="moon-skill-group-title">${g.group}</div>
+        <div class="moon-skill-chips">
+          ${g.items.map((i) => `<span>${i}</span>`).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    const eduHtml = EDUCATION.map((e) => `
+      <div class="moon-edu-item">
+        <div class="moon-edu-top">
+          ${e.step ? `<span class="moon-edu-step">${e.step}</span>` : ''}
+          ${e.short ? `<span class="moon-edu-short">${e.short}</span>` : ''}
+        </div>
+        <div class="moon-edu-degree">${e.degree || ''}</div>
+        <div class="moon-edu-school">${e.institution || e.school || ''}</div>
+        <div class="moon-edu-meta">
+          ${e.years ? `<span>${e.years}</span>` : ''}
+          ${e.score ? `<span>${e.score}</span>` : ''}
+          ${e.location ? `<span>${e.location}</span>` : ''}
+        </div>
+        ${e.summary ? `<p class="moon-edu-summary">${e.summary}</p>` : ''}
+        ${e.highlights && e.highlights.length ? `
+          <ul class="moon-edu-highlights">
+            ${e.highlights.map((h) => `<li>${h}</li>`).join('')}
+          </ul>
+        ` : ''}
+      </div>
+    `).join('');
+
+    // Skills — slides in from LEFT
+    this.skillsPanel = document.createElement('aside');
+    this.skillsPanel.className = 'moon-side-panel moon-side-left';
+    this.skillsPanel.innerHTML = `
+      <div class="moon-side-head">
+        <div>
+          <div class="moon-side-kicker">TECHNICAL TOOLKIT</div>
+          <h2 class="moon-side-title">SKILLS</h2>
+        </div>
+        <button class="moon-side-close" type="button" aria-label="Close skills">&times;</button>
+      </div>
+      <p class="moon-side-desc">
+        Languages, frameworks, infrastructure and 3D tooling used across my projects.
+      </p>
+      <div class="moon-skills-grid">${skillsHtml}</div>
+    `;
+    this.el.appendChild(this.skillsPanel);
+
+    // Education — slides in from RIGHT
+    this.eduPanel = document.createElement('aside');
+    this.eduPanel.className = 'moon-side-panel moon-side-right';
+    this.eduPanel.innerHTML = `
+      <div class="moon-side-head">
+        <div>
+          <div class="moon-side-kicker">ACADEMIC BACKGROUND</div>
+          <h2 class="moon-side-title">EDUCATION</h2>
+        </div>
+        <button class="moon-side-close" type="button" aria-label="Close education">&times;</button>
+      </div>
+      <p class="moon-side-desc">
+        Formal education and academic milestones.
+      </p>
+      <div class="moon-edu-list">${eduHtml}</div>
+    `;
+    this.el.appendChild(this.eduPanel);
+
+    [this.skillsPanel, this.eduPanel].forEach((p) => {
+      p.querySelector('.moon-side-close')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.closeSides();
+      });
+      p.addEventListener('click', (e) => e.stopPropagation());
+    });
+  }
+
+  openSide(which) {
+    if (!this.skillsPanel || !this.eduPanel) return;
+    if (which === 'skills') {
+      this.skillsPanel.classList.add('is-open');
+      this.eduPanel.classList.remove('is-open');
+    } else if (which === 'education') {
+      this.eduPanel.classList.add('is-open');
+      this.skillsPanel.classList.remove('is-open');
+    }
+  }
+
+  closeSides() {
+    this.skillsPanel?.classList.remove('is-open');
+    this.eduPanel?.classList.remove('is-open');
+  }
 
   initThree() {
     const mount = this.canvasWrap;
@@ -271,35 +437,25 @@ export class MoonPage {
     };
     window.addEventListener('pointermove', this.onPointerMove);
 
-    // Click Earth disc → return to Earth; elsewhere → ink pulse
     this.onClick = (e) => {
-      if (e.target !== this.renderer.domElement) return;
-
-      const nx = e.clientX / window.innerWidth;
-      const ny = 1.0 - e.clientY / window.innerHeight;
-      const dx = (nx - 0.5) * (window.innerWidth / window.innerHeight);
-      const dy = ny - 0.645;
-      if (Math.hypot(dx, dy) < 0.24) {
-        if (typeof this.onBack === 'function') this.onBack();
-        return;
-      }
-      this.burst = 1.0;
-    };
-    // Click Earth → return to the main Earth scene
-// Click elsewhere → trigger ink pulse
-    this.onClick = (e) => {
-      // Don't intercept clicks on project links
       if (e.target.closest('a, button')) return;
 
+      const anyOpen =
+        this.skillsPanel?.classList.contains('is-open') ||
+        this.eduPanel?.classList.contains('is-open');
+      if (anyOpen) {
+        if (!e.target.closest('.moon-side-panel')) {
+          this.closeSides();
+        }
+        return;
+      }
+
       const nx = e.clientX / window.innerWidth;
       const ny = 1.0 - e.clientY / window.innerHeight;
 
-      // Match the Earth position in the GLSL shader
       const dx =
         (nx - 0.5) * (window.innerWidth / window.innerHeight);
-
       const dy = ny - 0.645;
-
       const distance = Math.hypot(dx, dy);
 
       if (distance < 0.24) {
@@ -312,9 +468,7 @@ export class MoonPage {
       this.burst = 1.0;
     };
 
-// Listen on the entire Moon page, not just the canvas
     this.el.addEventListener('click', this.onClick);
-    // this.renderer.domElement.addEventListener('click', this.onClick);
 
     this.animate = this.animate.bind(this);
   }
@@ -328,13 +482,20 @@ export class MoonPage {
     this.uniforms.uTime.value = t;
     this.uniforms.uBurst.value = this.burst;
 
-    // Always render the fixed Earthrise background
     this.renderer.render(this.scene, this.camera);
   }
 
   show() {
     this.el.classList.add('show');
     if (this.scroll) this.scroll.scrollTop = 0;
+    this.closeSides?.();
+
+    this.caption?.show("PRESENT DAY", "THE MOON");
+    clearTimeout(this.captionTimer);
+    this.captionTimer = setTimeout(() => {
+      this.caption?.hide();
+    }, 3000);
+
     if (!this.running) {
       this.running = true;
       this.clock.start();
@@ -343,26 +504,33 @@ export class MoonPage {
   }
 
   hide() {
+    clearTimeout(this.captionTimer);
+    this.captionTimer = null;
     this.el.classList.remove('show');
     this.running = false;
     if (this.rafId) cancelAnimationFrame(this.rafId);
     this.rafId = null;
+    this.caption?.hide();
   }
 
+  
   dispose() {
     this.running = false;
+    clearTimeout(this.captionTimer);
+    this.captionTimer = null;
     if (this.rafId) cancelAnimationFrame(this.rafId);
-    window.removeEventListener('resize', this.onResize);
-    window.removeEventListener('pointermove', this.onPointerMove);
-    window.removeEventListener('keydown', this.onKeyDown);
+    window.removeEventListener("resize", this.onResize);
+    window.removeEventListener("pointermove", this.onPointerMove);
+    window.removeEventListener("keydown", this.onKeyDown, true);
     if (this.el && this.onWheel) {
-      this.el.removeEventListener('wheel', this.onWheel);
+      this.el.removeEventListener("wheel", this.onWheel);
     }
     if (this.el && this.onClick) {
-      this.el.removeEventListener('click', this.onClick);
+      this.el.removeEventListener("click", this.onClick);
     }
     if (this.material) this.material.dispose();
     if (this.renderer) this.renderer.dispose();
+    this.caption?.dispose();
     this.el.remove();
   }
 }

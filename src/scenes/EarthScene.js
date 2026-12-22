@@ -29,6 +29,8 @@ export class EarthScene {
         this.activeCityPage = null;
         this.moonPageActive = false;
 
+        this.captionTimer = null;
+
         this.moonRaycaster = new THREE.Raycaster();
         this.moonPointer = new THREE.Vector2();
 
@@ -46,8 +48,6 @@ export class EarthScene {
 
         const sunDirection = new THREE.Vector3(4.0, 1.5, 4.0).normalize();
 
-        // Small GLSL moon on the right side.
-        // If it appears on the left in your view, flip the sign of x.
         this.moon = createMoon({
             sunDirection,
             position: new THREE.Vector3(-1.90, 0.95, 0.45),
@@ -107,6 +107,23 @@ export class EarthScene {
 
     get ready() {
         return this.loading.ready;
+    }
+
+    /* ------------------------- CAPTION (3s auto-hide) ------------------------ */
+
+    showEarthCaption() {
+        this.caption.show("PRESENT DAY", "PLANET EARTH");
+        clearTimeout(this.captionTimer);
+        this.captionTimer = setTimeout(() => {
+            this.caption?.hide();
+            this.captionTimer = null;
+        }, 3000);
+    }
+
+    hideEarthCaption() {
+        clearTimeout(this.captionTimer);
+        this.captionTimer = null;
+        this.caption.hide();
     }
 
     createRenderers() {
@@ -171,9 +188,6 @@ export class EarthScene {
 
     onClick = (event) => {
         if (this.inputLocked) return;
-
-        // Only react to clicks on the 3D canvas — stops city/moon page UI
-        // (back buttons, cards, etc.) from leaking through to Earth.
         if (event.target !== this.renderer.domElement) return;
 
         if (this.pickMoon(event)) {
@@ -202,7 +216,7 @@ export class EarthScene {
 
         this.hotspots.setVisible(false);
         this.hotspots.setHover(null);
-        this.caption.hide();
+        this.hideEarthCaption();
         this.labelRenderer.domElement.style.opacity = "0";
         sounds.play("dive", { volume: 0.5 });
         this.dive.start(loc);
@@ -225,7 +239,7 @@ export class EarthScene {
         this.dive.reset();
         this.labelRenderer.domElement.style.opacity = "1";
         this.animate();
-        this.caption.show("PRESENT DAY", "PLANET EARTH");
+        this.showEarthCaption();
     }
 
     // ---------- moon page ----------
@@ -237,7 +251,7 @@ export class EarthScene {
 
         this.hotspots.setVisible(false);
         this.hotspots.setHover(null);
-        this.caption.hide();
+        this.hideEarthCaption();
         this.labelRenderer.domElement.style.opacity = "0";
 
         this.activeCityPage = new MoonPage(() => this.leaveMoon());
@@ -259,7 +273,7 @@ export class EarthScene {
 
         this.hotspots.setVisible(true);
         this.labelRenderer.domElement.style.opacity = "1";
-        this.caption.show("PRESENT DAY", "PLANET EARTH");
+        this.showEarthCaption();
 
         // Resume the Earth loop
         this.animate();
@@ -306,7 +320,7 @@ export class EarthScene {
     // ---------- lifecycle ----------
     start() {
         this.started = true;
-        this.caption.show("PRESENT DAY", "PLANET EARTH");
+        this.showEarthCaption();
         this.animate();
     }
 
@@ -321,6 +335,7 @@ export class EarthScene {
         window.removeEventListener("click", this.onClick);
         window.removeEventListener("keydown", this.onKeyDown);
         clearTimeout(this.pauseTimer);
+        clearTimeout(this.captionTimer);
         sounds.stop("dive", 0);
 
         this.hotspots.dispose();
