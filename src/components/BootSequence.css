@@ -1,14 +1,8 @@
-
-/* =========================================
-   SPACESHIP HUD BOOT SCREEN
-   ========================================= */
-
 .boot-sequence {
   position: fixed;
   inset: 0;
   z-index: 9999;
   overflow: hidden;
-
   background:
     radial-gradient(
       circle at 50% 50%,
@@ -16,13 +10,10 @@
       rgba(2, 4, 7, 0.8) 60%,
       #000 100%
     );
-
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-
   color: #bff5e8;
   font-family: "Courier New", monospace;
-
   transition:
     opacity .8s ease-out,
     transform .8s ease-in;
@@ -39,7 +30,6 @@
   inset: 0;
   pointer-events: none;
   z-index: 20;
-
   background: repeating-linear-gradient(
     0deg,
     rgba(255,255,255,.035) 0 1px,
@@ -47,15 +37,10 @@
   );
 }
 
-/* =========================================
-   BASE FLOATING RING
-   ========================================= */
-
 .float-ring {
   position: absolute;
   pointer-events: none;
   z-index: 2;
-
   filter: drop-shadow(
     0 0 8px rgba(79, 227, 193, 0.3)
   );
@@ -64,24 +49,16 @@
 .float-ring svg {
   position: absolute;
   inset: 0;
-
   width: 100%;
   height: 100%;
-
   fill: none;
   transform-origin: center center;
   overflow: visible;
 }
 
-/* =========================================
-   RING 1 — TOP RIGHT
-   Turquoise orbital scanner
-   ========================================= */
-
 .ring-1 {
   top: 7vh;
-  right: 8vw;
-
+  right: 16vw;
   width: 250px;
   height: 250px;
 }
@@ -107,22 +84,15 @@
   stroke: #cfeee6;
 }
 
-/* =========================================
-   RING 2 — LOWER RIGHT
-   Orange circular radar
-   ========================================= */
-
 .ring-2 {
   bottom: 10vh;
-  right: 27vw;
-
+  right: 25vw;
   width: 210px;
   height: 210px;
 }
 
 .ring-2 svg {
   stroke: #ff6a3d;
-
   filter: drop-shadow(
     0 0 8px rgba(255, 106, 61, 0.5)
   );
@@ -145,15 +115,10 @@
   fill: #ff6a3d;
 }
 
-/* =========================================
-   RING 3 — TOP LEFT
-   Compact geometric scanner
-   ========================================= */
 
 .ring-3 {
-  top: 7vh;
-  left: 12vw;
-
+  top: 12vh;
+  right: 61vw;
   width: 165px;
   height: 165px;
 }
@@ -176,20 +141,12 @@
   stroke: #ff6a3d;
 }
 
-/* =========================================
-   RING 4 — MIDDLE RIGHT
-   Blue/orange hexagonal navigation system
-   ========================================= */
-
 .ring-4 {
   top: 39vh;
-  right: 7vw;
-
+  right: 32vw;
   width: 175px;
   height: 175px;
-
   opacity: 0.85;
-
   animation: float-ring-4 7s ease-in-out infinite;
 }
 
@@ -201,20 +158,12 @@
   animation: spin 12s linear infinite reverse;
 }
 
-/* =========================================
-   RING 5 — BOTTOM CENTER
-   Dual orbital radar
-   ========================================= */
-
 .ring-5 {
-  bottom: 5vh;
+  bottom: 11vh;
   left: 47vw;
-
   width: 190px;
   height: 190px;
-
   opacity: 0.8;
-
   animation: float-ring-5 9s ease-in-out infinite;
 }
 
@@ -230,20 +179,12 @@
   animation: pulse-ring 3s ease-in-out infinite;
 }
 
-/* =========================================
-   RING 6 — MIDDLE LEFT
-   Diamond reactor
-   ========================================= */
-
 .ring-6 {
   top: 43vh;
-  left: 53vw;
-
+  left: 46vw;
   width: 145px;
   height: 145px;
-
   opacity: 0.85;
-
   animation: float-ring-6 6s ease-in-out infinite;
 }
 
@@ -258,10 +199,6 @@
 .ring-6 .pulse-fast {
   animation: pulse-ring 1.8s ease-in-out infinite;
 }
-
-/* =========================================
-   BLUE / ORANGE HOLOGRAPHIC PALETTE
-   ========================================= */
 
 .boot-sequence .blue-stroke {
   fill: none;
@@ -297,9 +234,6 @@
   );
 }
 
-/* =========================================
-   GLOBAL ANIMATIONS
-   ========================================= */
 
 @keyframes spin {
   from {
@@ -374,10 +308,6 @@
     opacity: .3;
   }
 }
-
-/* =========================================
-   CENTER DISTANCE READOUT
-   ========================================= */
 
 .hud-readout {
   position: absolute;
@@ -565,10 +495,6 @@
     blink 1.2s step-end .4s infinite;
 }
 
-/* =========================================
-   MOBILE RESPONSIVENESS
-   ========================================= */
-
 @media (max-width: 768px) {
 
   .ring-1 {
@@ -653,9 +579,6 @@
   }
 }
 
-/* =========================================
-   SMALL MOBILE SCREENS
-   ========================================= */
 
 @media (max-width: 420px) {
 

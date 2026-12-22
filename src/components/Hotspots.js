@@ -83,8 +83,7 @@ export class Hotspots {
         };
         this.pins.push(pin);
     }
-
-    // returns a city name, or null
+    
     pick(event) {
         this.mouse.set(
             (event.clientX / window.innerWidth) * 2 - 1,

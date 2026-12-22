@@ -145,7 +145,6 @@ export class BootSequence {
     this.shield = this.gate.querySelector("#hud-shield");
     this.prompt = this.gate.querySelector(".hud-prompt");
 
-    // Start sequence after a short delay
     setTimeout(() => this.typeNextLine(), 800);
   }
 
@@ -179,16 +178,15 @@ export class BootSequence {
     } else {
         setTimeout(() => {
             this.prompt.classList.add("show");
-            
-            // Wait 2 seconds on the "Arrived" screen, then automatically fade out
+
+
             setTimeout(() => {
                 this.screenFade.classList.add("active");
                 this.gate.classList.add("leaving");
 
                 setTimeout(() => {
                     this.gate.remove();
-                    
-                    // Fade back in to reveal the Earth Scene
+                  
                     setTimeout(() => {
                         this.screenFade.classList.remove("active");
                         setTimeout(() => {

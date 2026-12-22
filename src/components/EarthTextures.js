@@ -14,7 +14,6 @@ export function loadEarthTextures({ textureLoader }, renderer) { // Removed tiff
     };
 
     return {
-        // Changed tiffLoader to textureLoader for all .jpg files
         earthColor: prepare(textureLoader.load(TEXTURE_PATH + "earth_color_10K.jpg"), srgb),
         clouds:     prepare(textureLoader.load(TEXTURE_PATH + "earth_clouds_8K.jpg"), linear),
         night:      prepare(textureLoader.load(TEXTURE_PATH + "earth_nightlights_10K.jpg"), srgb),

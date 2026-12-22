@@ -31,9 +31,6 @@
   background: rgba(79, 227, 193, .25); 
 }
 
-/* =========================================
-   DIVE ENTRY FLASH MASK
-   ========================================= */
 .earth-dive-fade {
   position: fixed;
   inset: 0;
@@ -50,7 +47,7 @@
   will-change: opacity;
 }
 
-/* Smooth scale/blur fade for city & Moon pages (optional polish) */
+
 .mumbai-rain-theme,
 .kolkata-night-theme,
 .moon-page {

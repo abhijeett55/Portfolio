@@ -11,7 +11,6 @@ import { CloudDescentScene } from "./CloudDescentScene";
 import { DiveController } from "./DiveController";
 import { sounds } from "../config/SoundManager";
 import { LOCATIONS, FOCUS_LON } from "../config/constants";
-
 import { Mumbai } from "../pages/Mumbai";
 import { Kolkata } from "../pages/Kolkata";
 import { Bhopal } from "../pages/Bhopal";
@@ -29,7 +28,6 @@ export class EarthScene {
         this.activeCityPage = null;
         this.moonPageActive = false;
 
-        // Timers for smooth transitions
         this.captionTimer = null;
         this.captionDelayTimer = null;
         this.pageDisposeTimer = null;
@@ -44,8 +42,6 @@ export class EarthScene {
         this.caption = new Caption();
         this.loading = new LoadingScreen();
         this.cloudDive = new CloudDescentScene(this.renderer);
-
-        // Full-screen cloud/white flash mask for entry into cities / Moon
         this.fadeEl = document.createElement("div");
         this.fadeEl.className = "earth-dive-fade";
         document.body.appendChild(this.fadeEl);
@@ -102,7 +98,6 @@ export class EarthScene {
                     this.activeCityPage.show();
                 }
 
-                // Fade the white/cloud flash out over the city page
                 this.fadeEl.style.transition = "opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1)";
                 this.fadeEl.style.opacity = "0";
 
@@ -171,7 +166,6 @@ export class EarthScene {
         this.targetCameraZ = 3.2;
     }
 
-    // ---------- input ----------
     get inputLocked() {
         return !this.started || this.dive.active || !this.ready || this.moonPageActive;
     }
@@ -225,7 +219,6 @@ export class EarthScene {
         this.leaveCity();
     };
 
-    // ---------- dive ----------
     startDive(cityName) {
         const loc = LOCATIONS.find((l) => l.name === cityName);
         if (!loc || this.dive.active) return;
@@ -238,8 +231,6 @@ export class EarthScene {
         this.hideEarthCaption();
         this.labelRenderer.domElement.style.opacity = "0";
         sounds.play("dive", { volume: 0.5 });
-
-        // Reset flash overlay to transparent before dive
         this.fadeEl.style.transition = "none";
         this.fadeEl.style.opacity = "0";
 
@@ -260,10 +251,8 @@ export class EarthScene {
         this.dive.reset();
         this.labelRenderer.domElement.style.opacity = "1";
 
-        // Resume Earth underneath IMMEDIATELY so it animates while the city fades out
         this.animate();
 
-        // Fade the city page out (CSS transition) then dispose
         if (page) {
             page.hide();
             clearTimeout(this.pageDisposeTimer);
@@ -272,13 +261,11 @@ export class EarthScene {
             }, 900);
         }
 
-        // Caption appears after fade-out starts clearing
         this.captionDelayTimer = setTimeout(() => {
             this.showEarthCaption();
         }, 650);
     }
 
-    // ---------- moon page ----------
     openMoon() {
         if (this.moonPageActive || this.dive.active) return;
 
@@ -306,8 +293,6 @@ export class EarthScene {
 
         this.hotspots.setVisible(true);
         this.labelRenderer.domElement.style.opacity = "1";
-
-        // Resume Earth underneath immediately
         this.animate();
 
         if (page) {
@@ -349,7 +334,6 @@ export class EarthScene {
         if (this.dive.active) {
             diveT = this.dive.update();
 
-            // Cloud/white flash ramps in during final approach (72% → 98%)
             if (!this.dive.arrived) {
                 const fadeK = THREE.MathUtils.smoothstep(diveT, 0.72, 0.98);
                 this.fadeEl.style.opacity = String(fadeK * 0.95);
@@ -371,7 +355,6 @@ export class EarthScene {
         this.labelRenderer.render(this.scene, this.camera);
     };
 
-    // ---------- lifecycle ----------
     start() {
         this.started = true;
         this.showEarthCaption();
