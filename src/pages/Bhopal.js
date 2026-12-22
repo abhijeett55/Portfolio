@@ -5,18 +5,7 @@ import SKY_VERTEX_SHADER from "../shaders/bhopal/bhopal-sky.vert.glsl?raw";
 import SKY_FRAGMENT_SHADER from "../shaders/bhopal/bhopal-sky.frag.glsl?raw";
 import WATER_VERTEX_SHADER from "../shaders/bhopal/bhopal-water.vert.glsl?raw";
 import WATER_FRAGMENT_SHADER from "../shaders/bhopal/bhopal-water.frag.glsl?raw";
-/* -------------------------------------------------------------------------- */
-/*                              GLSL SHADER CODE                              */
-/* -------------------------------------------------------------------------- */
 
-
-
-
-
-
-/* -------------------------------------------------------------------------- */
-/*                        PROCEDURAL TEXTURE & GEOMETRY                       */
-/* -------------------------------------------------------------------------- */
 
 function createPaintedWoodTexture(paintColorHex, weatherDarkness = 0.25) {
   const canvas = document.createElement('canvas');
