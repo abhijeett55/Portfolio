@@ -29,7 +29,11 @@ export class EarthScene {
         this.activeCityPage = null;
         this.moonPageActive = false;
 
+        // Timers for smooth transitions
         this.captionTimer = null;
+        this.captionDelayTimer = null;
+        this.pageDisposeTimer = null;
+        this.pauseTimer = null;
 
         this.moonRaycaster = new THREE.Raycaster();
         this.moonPointer = new THREE.Vector2();
@@ -40,6 +44,11 @@ export class EarthScene {
         this.caption = new Caption();
         this.loading = new LoadingScreen();
         this.cloudDive = new CloudDescentScene(this.renderer);
+
+        // Full-screen cloud/white flash mask for entry into cities / Moon
+        this.fadeEl = document.createElement("div");
+        this.fadeEl.className = "earth-dive-fade";
+        document.body.appendChild(this.fadeEl);
 
         this.scene = new THREE.Scene();
         this.scene.background = new THREE.Color(0x000000);
@@ -93,9 +102,14 @@ export class EarthScene {
                     this.activeCityPage.show();
                 }
 
+                // Fade the white/cloud flash out over the city page
+                this.fadeEl.style.transition = "opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1)";
+                this.fadeEl.style.opacity = "0";
+
+                clearTimeout(this.pauseTimer);
                 this.pauseTimer = setTimeout(() => {
                     if (this.dive.active) this.stop();
-                }, 900);
+                }, 1050);
             }
         });
 
@@ -122,7 +136,9 @@ export class EarthScene {
 
     hideEarthCaption() {
         clearTimeout(this.captionTimer);
+        clearTimeout(this.captionDelayTimer);
         this.captionTimer = null;
+        this.captionDelayTimer = null;
         this.caption.hide();
     }
 
@@ -214,32 +230,52 @@ export class EarthScene {
         const loc = LOCATIONS.find((l) => l.name === cityName);
         if (!loc || this.dive.active) return;
 
+        clearTimeout(this.pageDisposeTimer);
+        clearTimeout(this.pauseTimer);
+
         this.hotspots.setVisible(false);
         this.hotspots.setHover(null);
         this.hideEarthCaption();
         this.labelRenderer.domElement.style.opacity = "0";
         sounds.play("dive", { volume: 0.5 });
+
+        // Reset flash overlay to transparent before dive
+        this.fadeEl.style.transition = "none";
+        this.fadeEl.style.opacity = "0";
+
         this.dive.start(loc);
     }
 
     leaveCity() {
         if (!this.dive.arrived) return;
         clearTimeout(this.pauseTimer);
-        cancelAnimationFrame(this.animationId);
+        clearTimeout(this.captionDelayTimer);
         sounds.stop("dive");
 
         this.hotspots.setVisible(true);
 
-        if (this.activeCityPage) {
-            this.activeCityPage.hide();
-            this.activeCityPage.dispose();
-            this.activeCityPage = null;
-        }
+        const page = this.activeCityPage;
+        this.activeCityPage = null;
 
         this.dive.reset();
         this.labelRenderer.domElement.style.opacity = "1";
+
+        // Resume Earth underneath IMMEDIATELY so it animates while the city fades out
         this.animate();
-        this.showEarthCaption();
+
+        // Fade the city page out (CSS transition) then dispose
+        if (page) {
+            page.hide();
+            clearTimeout(this.pageDisposeTimer);
+            this.pageDisposeTimer = setTimeout(() => {
+                try { page.dispose(); } catch (e) {}
+            }, 900);
+        }
+
+        // Caption appears after fade-out starts clearing
+        this.captionDelayTimer = setTimeout(() => {
+            this.showEarthCaption();
+        }, 650);
     }
 
     // ---------- moon page ----------
@@ -257,26 +293,34 @@ export class EarthScene {
         this.activeCityPage = new MoonPage(() => this.leaveMoon());
         this.activeCityPage.show();
 
-        // Pause the Earth loop while the Moon page renders
         this.stop();
     }
 
     leaveMoon() {
         if (!this.moonPageActive) return;
         this.moonPageActive = false;
+        clearTimeout(this.captionDelayTimer);
 
-        if (this.activeCityPage) {
-            this.activeCityPage.hide();
-            this.activeCityPage.dispose();
-            this.activeCityPage = null;
-        }
+        const page = this.activeCityPage;
+        this.activeCityPage = null;
 
         this.hotspots.setVisible(true);
         this.labelRenderer.domElement.style.opacity = "1";
-        this.showEarthCaption();
 
-        // Resume the Earth loop
+        // Resume Earth underneath immediately
         this.animate();
+
+        if (page) {
+            page.hide();
+            clearTimeout(this.pageDisposeTimer);
+            this.pageDisposeTimer = setTimeout(() => {
+                try { page.dispose(); } catch (e) {}
+            }, 900);
+        }
+
+        this.captionDelayTimer = setTimeout(() => {
+            this.showEarthCaption();
+        }, 650);
     }
 
     // ---------- loop ----------
@@ -302,8 +346,18 @@ export class EarthScene {
         this.stars.rotation.y += 0.00015;
 
         let diveT = 0;
-        if (this.dive.active) diveT = this.dive.update();
-        else this.idleMotion(elapsed);
+        if (this.dive.active) {
+            diveT = this.dive.update();
+
+            // Cloud/white flash ramps in during final approach (72% → 98%)
+            if (!this.dive.arrived) {
+                const fadeK = THREE.MathUtils.smoothstep(diveT, 0.72, 0.98);
+                this.fadeEl.style.opacity = String(fadeK * 0.95);
+            }
+        } else {
+            this.idleMotion(elapsed);
+        }
+
         this.camera.lookAt(0, 0, 0);
 
         this.earth.update(elapsed);
@@ -336,6 +390,8 @@ export class EarthScene {
         window.removeEventListener("keydown", this.onKeyDown);
         clearTimeout(this.pauseTimer);
         clearTimeout(this.captionTimer);
+        clearTimeout(this.captionDelayTimer);
+        clearTimeout(this.pageDisposeTimer);
         sounds.stop("dive", 0);
 
         this.hotspots.dispose();
@@ -349,6 +405,8 @@ export class EarthScene {
         this.caption.dispose();
         this.loading.dispose();
         this.renderer.dispose();
+
+        if (this.fadeEl && this.fadeEl.parentNode) this.fadeEl.remove();
 
         this.labelRenderer.domElement.remove();
         this.renderer.domElement.remove();

@@ -30,3 +30,42 @@
   letter-spacing: .35em; 
   background: rgba(79, 227, 193, .25); 
 }
+
+/* =========================================
+   DIVE ENTRY FLASH MASK
+   ========================================= */
+.earth-dive-fade {
+  position: fixed;
+  inset: 0;
+  z-index: 1900;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 45%,
+    #ffffff 0%,
+    #e6f0f8 36%,
+    #7d97ad 68%,
+    #0a1018 100%
+  );
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* Smooth scale/blur fade for city & Moon pages (optional polish) */
+.mumbai-rain-theme,
+.kolkata-night-theme,
+.moon-page {
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.85s,
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.85s ease !important;
+  transform: scale(1.035);
+  filter: blur(6px);
+}
+
+.mumbai-rain-theme.show,
+.kolkata-night-theme.show,
+.moon-page.show {
+  transform: scale(1);
+  filter: blur(0);
+}
