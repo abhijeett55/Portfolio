@@ -3,7 +3,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"/>
   <img src="https://img.shields.io/badge/Three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white" alt="Three.js"/>
-  <img src="https://img.shields.io/badge/GSAP-88CE02?style=for-the-badge&logo=greensock&logoColor=white" alt="GSAP"/>
+  <img src="https://img.shields.io/badge/GLSL-990000?style=for-the-badge&logo=opengl&logoColor=white" alt="GLSL"/>
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript"/>
   <img src="https://img.shields.io/badge/WebGL-990000?style=for-the-badge&logo=webgl&logoColor=white" alt="WebGL"/>
   <img src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel"/>
@@ -25,102 +25,131 @@
 
 This project is not just another developer portfolio. It is an immersive, interactive 3D web experience designed to showcase my skills, projects, professional journey, and personality as a Full Stack Java Developer.
 
-Built using **Three.js, Vanilla JavaScript, GSAP, and custom GLSL shaders**, the portfolio takes visitors on a journey through space, allowing them to explore different chapters of my professional life through an interactive 3D Earth.
+Built using **Three.js, Vanilla JavaScript, custom GLSL shaders, and Vite**, the portfolio takes visitors on a journey through space, allowing them to explore different chapters of my professional life through an interactive 3D Earth, a GLSL Moon, and three uniquely designed city experiences.
 
-Instead of navigating through traditional sections, visitors explore three uniquely designed cities, each representing a different aspect of my portfolio.
+Instead of navigating through traditional sections, visitors explore three interactive city environments plus a manga-styled Moon portfolio — each representing a different aspect of my work.
 
 ## 🌌 The Experience
 
-The experience begins with a cinematic spaceship HUD boot sequence, creating the feeling of initializing a futuristic space mission.
+The experience begins with a **cinematic spaceship HUD boot sequence** rendered with a transparent GLSL shader — rotating dashed rings, a charging arc-reactor progress ring, radar sweep, diamond core, stars and scanlines — overlaying a live warp starfield (`IntroScene`) that accelerates into hyperspace.
 
-After the initialization sequence, the spaceship performs a warp transition through space, eventually revealing a custom-rendered 3D Earth.
+After initialization, a warp transition reveals a **custom-rendered 3D Earth** with:
 
-Visitors can interact with the globe and select different geographical hotspots to descend into individual city experiences.
+- Custom GLSL atmosphere and night lights
+- Interactive hotspots for Mumbai, Kolkata and Bhopal
+- A **GLSL Moon** on the side — clickable anywhere on its surface to open the Moon portfolio
+- A **Halley-style GLSL comet** that crosses the background 15 seconds after the Earth appears, with dual dust + ion tails, curvature, filaments and sparkles
+- Auto-hiding `PRESENT DAY · PLANET EARTH` caption
 
-### 🗺️ Explore the Three Cities
+Visitors can interact with the globe and select hotspots to descend into individual city experiences.
+
+---
+
+## 🌙 The Moon — Manga Portfolio
+
+A full-screen manga-style page inspired by *One Punch Man* cosmic ink art, combining an **Earthrise composition** with a **cratered lunar ground** and a scrollable portfolio.
+
+### Highlights
+
+- **GLSL Earthrise background**: procedural continents, swirling white ink clouds, typhoon swirls, halftone terminator, cross-hatching shadow side, bold ink limb contour, floating rock shards, billowing manga dust clouds, and a crater field across the lunar horizon
+- **Vertical scroll stack**: six full-height app panels rendered as dark glass cards (same transparency + grain + inner frame look) overlaying the background
+- **Three hero controls**:
+  - `← SKILLS` on the left edge → slides the **Skills** panel in from the left
+  - `EDUCATION →` on the right edge → slides the **Education** panel in from the right
+  - `SCROLL ↓ FOR APPS` at bottom center → scrolls to the first app panel
+- **Skills panel**: categorized chips (Languages, Frontend, Backend, Databases, DevOps & Cloud, Tools / 3D / Core)
+- **Education panel**: four academic steps — MCA (VIT Bhopal), B.Sc. Computer Science (GN Khalsa), HSC (Kirti College), SSC (Kamal Vasudev Vaykola) — with years, score, location, summary and highlights
+- **App panels**: Nucleus Browser IDE, 3D Interactive Portfolio, Vaultic Cloud Storage, Digital Reading Library, Test Prep Platform, HackerRank Orchestrate
+- **Auto-hide caption**: `PRESENT DAY · THE MOON` types in and disappears after 3 seconds
+- **Return to Earth**: click the Earth disc in the background or press `Esc`
+
+---
+
+## 🗺️ Explore the Three Cities
 
 | City | Section | Experience |
 |---|---|---|
-| 🇮🇳 Mumbai | Projects | Vintage newspaper-inspired editorial interface |
-| 🇮🇳 Kolkata | About & Journey | Horizontal scrolling sports-editorial storytelling |
-| 🇮🇳 Bhopal | Skills & Contact | Futuristic cyberpunk holographic terminal |
+| 🇮🇳 Mumbai | Projects | Monsoon downpour — 3D cityscape with GLSL rain and clickable raindrop tech tags |
+| 🇮🇳 Kolkata | Education | Howrah Bridge at night — 4 interactive education slides from left to right |
+| 🇮🇳 Bhopal | Projects (lake) | Upper Lake sunset — 3D boats with clickable project cards |
 
-### 📰 1. Mumbai — Projects
+### 🌧️ 1. Mumbai — Monsoon Projects
 
-A vintage newspaper-inspired interface presenting my software development projects.
-
-**Highlights:**
-- Multi-column broadsheet newspaper layout.
-- Editorial typography and Marathi-inspired headlines.
-- Project descriptions and technology information.
-- Custom 3D page-turn animation.
-- Interactive navigation to return to the Earth experience.
-
-### 🏙️ 2. Kolkata — About & Journey
-
-An immersive horizontal-scrolling storytelling experience inspired by premium sports editorial websites and athlete profile presentations.
+A realistic aerial cityscape looking across Mumbai during a monsoon downpour, with a tilt-shift blur and a custom GLSL rain overlay.
 
 **Highlights:**
-- GSAP ScrollTrigger-powered horizontal navigation.
-- Pinned scrolling sections.
-- Oversized typography and editorial layouts.
-- Animated transitions and visual storytelling.
-- A presentation of my background, journey, and professional interests.
+- 3D city built from merged batched building geometries with procedural window textures, sea, temple, tree canopy, moving car lights and distant cable bridge
+- Tilt-shift miniature blur in the CSS post layer (sharp mid band, blurred edges)
+- **GLSL rain** in a separate transparent overlay: three parallax streak layers with wind slant, foreground splash rings, mist, and lightning flashes
+- **Clickable 3D raindrops** carrying tech tags (Java, Spring Boot, Three.js, GLSL, Kafka, …) that burst with splash rings and particles when clicked
+- Glass project tooltip + auto-hide caption
+- Shape-only UFO back button that returns to Earth
 
-### 💻 3. Bhopal — Skills & Contact
+### 🌉 2. Kolkata — Howrah Bridge Education
 
-A futuristic cyberpunk-inspired interface designed as a holographic computer terminal.
+A night view of the Howrah Bridge with golden lamp reflections on the river, and four education slides connected to the bridge.
 
 **Highlights:**
-- Neon-inspired visual design.
-- Glowing grid effects and futuristic elements.
-- Interactive technology and skill tags.
-- Terminal-inspired UI components.
-- Direct contact and social profile links.
+- Continuous truss bridge built from batched box-beam geometry: twin tower peaks, chords, X diagonals and top cross bracing
+- Deck lamps + long-exposure light line + warm point lights for the classic Howrah glow
+- **GLSL night sky** (purple overcast clouds, horizon haze) and **GLSL water** with planar reflection and a 12-tap vertical streak blur for golden light columns
+- Far bank ghat lights, distant violet cable-stayed bridge, bank silhouettes and approach roads
+- **Four numbered markers (01–04)** on the bridge — clicking a marker opens the matching education slide card and glides the camera left → right along the bridge
+- First and last slides frame the start and end of the bridge
+- Bottom slide nav with dots + prev/next buttons, auto-hide caption, UFO back button
+
+### 🚤 3. Bhopal — Upper Lake Sunset & Projects
+
+A dusk view of Upper Lake (Bhojtal) with boats gently bobbing on the water, each boat linked to a project card.
+
+**Highlights:**
+- Custom **GLSL sunset sky**: deep indigo zenith, amber horizon band, stratified clouds with warm under-lighting and distant horizon city glow
+- **GLSL water** with planar reflection: multi-octave ripple normals, Fresnel grazing reflection, vertical specular shimmer
+- 20 procedurally-built **hollow wooden skiff hulls** with gunwales, thwarts, oars, covered tarps, painted-wood canvas textures and wave-synced bobbing
+- Distant wooded island silhouette and twinkling shoreline lights
+- **Hover a boat** → warm orange emissive glow, lift, and pill tooltip
+- **Click a boat** → glass project card with title, summary, highlights, stack chips and live/code links
+- `Esc` or backdrop click closes the card; UFO back button returns to Earth
 
 ---
 
 ## ✨ Key Features
 
 ### 🌍 Custom 3D Earth Rendering
-- Realistic Earth visualization using Three.js.
-- Custom GLSL shaders for atmospheric scattering and glow.
-- Cloud layers and night-light textures.
-- Interactive camera and scene controls.
-- Custom geographical hotspots.
+- Realistic Earth with Three.js and custom GLSL atmosphere
+- Cloud layers and night-light textures
+- Interactive hotspots for city dives
+
+### 🌙 GLSL Moon & Comet
+- Procedural Moon shader with maria, craters, normal perturbation, lighting, rim and limb darkening
+- Clickable Moon surface → Moon portfolio
+- GLSL comet with dual-layer tail (curved dust + straight ion), fbm filaments, twinkling sparkles and edge masking
 
 ### 🚀 Cinematic Space Experience
-- Custom spaceship HUD boot sequence.
-- Animated mechanical rings and futuristic interface elements.
-- Dynamic text typing animations.
-- Simulated distance and navigation calculations.
-- Cinematic warp and camera transitions.
+- Transparent GLSL spaceship HUD boot sequence over a live warp starfield
+- Arc-reactor progress ring synced to boot load, radar sweep, scanlines, stars
+- Fast warp → flash-free cut → Earth, with caption typewriter
 
 ### 🎬 Smooth Scene Transitions
-- Custom camera controller.
-- Smooth camera movement from outer space to the Earth.
-- Cloud descent animations.
-- Seamless transitions between 3D scenes and 2D city interfaces.
+- Custom dive controller with eased rotation spread across the dive, delayed zoom, subtle FOV punch-in
+- Cloud/white entry flash mask ramping in during final approach
+- Immediate Earth resume underneath during city fade-out, delayed page disposal
+- Auto-hide captions
 
-### 🎨 Advanced Animations
-- GSAP-powered animation timelines.
-- ScrollTrigger-based horizontal storytelling.
-- Custom page-turn animations.
-- CSS transitions and interactive UI effects.
+### 🎨 Advanced Graphics
+- **GLSL**: sky, clouds, water reflections (planar reflection + streak blur), manga ink, moon craters, comet tail, HUD rings, rain streaks
+- **Procedural geometry**: bridge beams, skiff hulls, moon craters, city textures, marker sprites
+- **CSS**: tilt-shift blur, ink grain, halftone paper, glass panels, side-panel sliding
 
 ### 🔊 Custom Web Audio Engine
-- Lightweight custom `SoundManager` class.
-- Background ambient audio.
-- Typing and interaction sound effects.
-- Transition and warp sound effects.
-- Audio fade-in and fade-out controls.
-- Browser-compatible audio initialization.
+- Lightweight `SoundManager`
+- Ambient, typing, dive and splash sound effects
+- Audio fade and autoplay-safe initialization
 
 ### 📱 Responsive Design
-- Responsive layouts for desktop, tablets, and mobile devices.
-- Adaptive 3D canvas rendering.
-- Flexible CSS Grid and Flexbox layouts.
-- Responsive typography and navigation.
+- Responsive layouts for desktop, tablets and mobile
+- Adaptive 3D canvas rendering
+- Flexible CSS Grid and Flexbox
 
 ---
 
@@ -133,33 +162,23 @@ A futuristic cyberpunk-inspired interface designed as a holographic computer ter
 | JavaScript (ES6+) | Application logic and interactions |
 | Vite | Development server and build tooling |
 | Three.js | 3D rendering and scene management |
-| GSAP | Animation and timeline management |
+| GLSL | Custom shaders (sky, water, moon, comet, HUD, manga, rain) |
 | WebGL | Hardware-accelerated graphics |
-
-### Frontend & Styling
-
-- HTML5
-- CSS3
-- CSS Grid
-- Flexbox
-- CSS Custom Properties
-- Responsive Design
-- Google Fonts
+| CSS3 | Layout, glass panels, tilt-shift blur, ink styling |
 
 ### 3D Graphics & Animation
 
 - Three.js
-- GLSL Custom Shaders
-- WebGL
-- `vite-plugin-glsl`
-- GSAP ScrollTrigger
-- Custom Camera Controllers
+- GLSL custom shaders
+- `vite-plugin-glsl` (`.glsl` shader imports with `?raw` / default import)
+- Planar reflections via mirror cameras and render targets
+- Procedural canvas textures + geometry batching
+- Custom camera & dive controllers
 
 ### Audio
 
 - Web Audio API
 - Custom SoundManager
-- Audio fade and transition management
 
 ### Development & Deployment
 
@@ -167,32 +186,6 @@ A futuristic cyberpunk-inspired interface designed as a holographic computer ter
 - npm
 - Vite
 - Vercel
-
----
-
-## 📸 Screenshots & Preview
-
-> Add your actual project screenshots or a GIF recording to showcase the experience.
-
-### Space Boot Sequence
-<!-- Replace with your actual screenshot -->
-![Space Boot Sequence](https://via.placeholder.com/1200x600/05080f/4fe3c1?text=Space+Boot+Sequence)
-
-### Interactive 3D Earth
-<!-- Replace with your actual screenshot -->
-![Interactive Earth](https://via.placeholder.com/1200x600/05080f/4fe3c1?text=Interactive+3D+Earth)
-
-### Mumbai — Projects
-<!-- Replace with your actual screenshot -->
-![Mumbai Projects](https://via.placeholder.com/1200x600/05080f/4fe3c1?text=Mumbai+Projects+Interface)
-
-### Kolkata — About & Journey
-<!-- Replace with your actual screenshot -->
-![Kolkata Journey](https://via.placeholder.com/1200x600/05080f/4fe3c1?text=Kolkata+Journey)
-
-### Bhopal — Skills & Contact
-<!-- Replace with your actual screenshot -->
-![Bhopal Terminal](https://via.placeholder.com/1200x600/05080f/4fe3c1?text=Bhopal+Cyberpunk+Terminal)
 
 ---
 
@@ -219,26 +212,47 @@ portfolio-app/
 │   │
 │   ├── components/
 │   │   ├── SolarSystemStar.js
-│   │   └── Caption.js
+│   │   ├── Star.js
+│   │   ├── Caption.js
+│   │   ├── LoadingScreen.js
+│   │   ├── EarthTextures.js
+│   │   ├── Earth.js
+│   │   ├── Hotspots.js
+│   │   ├── Moon.js
+│   │   ├── Comet.js
+│   │   └── BootSequence.js
 │   │
 │   ├── config/
-│   │   └── constants.js
+│   │   ├── constants.js
+│   │   ├── panel.js
+│   │   └── SoundManager.js
 │   │
-│   ├── materials/
-│   │   └── custom shaders
+│   ├── shaders/
+│   │   └── manga/
+│   │       ├── manga.vert.glsl
+│   │       └── manga.frag.glsl
 │   │
 │   ├── pages/
 │   │   ├── Mumbai.js
+│   │   ├── Mumbai.css
 │   │   ├── Kolkata.js
-│   │   └── Bhopal.js
+│   │   ├── KolkataPage.css
+│   │   ├── Bhopal.js
+│   │   ├── Bhopal.css
+│   │   ├── MoonPage.js
+│   │   └── MoonPage.css
 │   │
 │   ├── scenes/
 │   │   ├── IntroScene.js
 │   │   ├── EarthScene.js
-│   │   └── CloudDescent.js
+│   │   ├── EarthScene.css
+│   │   ├── CloudDescentScene.js
+│   │   ├── DiveController.js
+│   │   ├── MumbaiScene.js
+│   │   └── KolkataScene.js
 │   │
 │   ├── utils/
-│   │   └── SoundManager.js
+│   │   └── (helpers)
 │   │
 │   ├── main.js
 │   └── style.css

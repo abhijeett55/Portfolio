@@ -318,7 +318,6 @@ export class MoonPage {
       </div>
     `).join('');
 
-    // Skills — slides in from LEFT
     this.skillsPanel = document.createElement('aside');
     this.skillsPanel.className = 'moon-side-panel moon-side-left';
     this.skillsPanel.innerHTML = `
@@ -336,7 +335,6 @@ export class MoonPage {
     `;
     this.el.appendChild(this.skillsPanel);
 
-    // Education — slides in from RIGHT
     this.eduPanel = document.createElement('aside');
     this.eduPanel.className = 'moon-side-panel moon-side-right';
     this.eduPanel.innerHTML = `

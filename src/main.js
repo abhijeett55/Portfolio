@@ -6,6 +6,7 @@ import { BootSequence } from "./components/BootSequence";
 sounds.load("intro", "/sounds/flash.mp3");
 sounds.load("type",  "/sounds/type.mp3");
 sounds.load("dive",  "/sounds/cloud.mp3");
+sounds.load("dive",  "/sounds/moon.mp3");
 
 const intro = new IntroScene();
 let earth = null;
